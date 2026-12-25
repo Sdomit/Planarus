@@ -32,15 +32,18 @@
     </script>
     <style>
       #planarus-dev-marker {
-        position: fixed; z-index: 10000; top: 12px; right: 12px;
+        /* Bottom corner: the top right is where the topbar keeps its controls. */
+        position: fixed; z-index: 10000; bottom: 12px; right: 12px;
         padding: 5px 9px; border: 1px solid #dc2626; border-radius: 999px;
         background: #fef2f2; color: #b91c1c; font: 700 11px/1 system-ui, sans-serif;
         letter-spacing: .08em; pointer-events: none;
       }
+      /* Vite substitutes %MODE%; a production build gets "production" and hides it. */
+      #planarus-dev-marker:not([data-mode="development"]) { display: none; }
     </style>
   </head>
   <body>
-    <div id="planarus-dev-marker" aria-label="Development environment">DEVELOPMENT</div>
+    <div id="planarus-dev-marker" data-mode="%MODE%" aria-label="Development environment">DEVELOPMENT</div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

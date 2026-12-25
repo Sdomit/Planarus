@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { Modal } from './Modal'
 import { api, type WebhookDelivery, type WebhookSubscription, type Workspace } from '../api/client'
 import { fmtTimestamp } from './format'
 import CopyButton from './CopyButton'
@@ -19,15 +21,9 @@ const codeBox: React.CSSProperties = {
 
 function SecretModal({ secret, onClose }: { secret: string; onClose: () => void }) {
   const doneRef = useRef<HTMLButtonElement>(null)
-  useEffect(() => {
-    doneRef.current?.focus()
-    const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onEsc)
-    return () => document.removeEventListener('keydown', onEsc)
-  }, [onClose])
+  useEffect(() => { doneRef.current?.focus() }, [])
   return (
-    <div className="modal-overlay">
-      <div className="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="wh-secret-title">
+    <Modal className="modal-sm" labelledBy="wh-secret-title" onClose={onClose} backdropClose={false}>
         <div className="modal-header">
           <span className="modal-title" id="wh-secret-title">Webhook signing secret</span>
         </div>
@@ -42,8 +38,7 @@ function SecretModal({ secret, onClose }: { secret: string; onClose: () => void 
           <CopyButton text={secret} />
           <button ref={doneRef} type="button" className="btn btn-solid btn-sm" onClick={onClose}>Done</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -140,7 +135,7 @@ export default function WebhooksCard() {
           {error && <p className="form-error" role="alert">{error}</p>}
 
           {subs === null ? (
-            <p style={{ color: 'var(--text-tertiary)' }}>Loading…</p>
+            <PanelSkeleton label="Loading webhooks…" shape="lines" />
           ) : subs.length === 0 ? (
             <p style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>No webhooks in this workspace yet.</p>
           ) : (

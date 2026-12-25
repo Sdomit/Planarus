@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, type ProjectTimeline, type TimelineEvent } from '../api/client'
 import './timeline-panel.css'
 
@@ -84,7 +85,7 @@ export default function TimelinePanel({ projectId }: { projectId: string }) {
   }, [projectId])
 
   if (error) return <p className="dp-state dp-error">{error}</p>
-  if (!timeline) return <p className="dp-state">Loading timeline…</p>
+  if (!timeline) return <PanelSkeleton label="Loading timeline…" />
   if (timeline.events.length === 0) {
     return (
       <div className="ab-empty">

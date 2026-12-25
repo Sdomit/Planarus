@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, type ContextFile, type DocSummary } from '../api/client'
 import { Markdown } from './markdown'
 
@@ -63,7 +64,7 @@ export default function MarkdownPreviewPanel({ projectId }: { projectId: string 
     })
   }
 
-  if (loading) return <p className="dp-state">Loading sources…</p>
+  if (loading) return <PanelSkeleton label="Loading sources…" />
 
   return (
     <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
@@ -98,7 +99,7 @@ export default function MarkdownPreviewPanel({ projectId }: { projectId: string 
 
       {selected && !error && (
         markdown === null
-          ? <p className="dp-state">Loading content…</p>
+          ? <PanelSkeleton label="Loading content…" shape="lines" />
           : markdown
             ? <div className="card" style={{ padding: 'var(--space-6)' }}><Markdown markdown={markdown} /></div>
             : <p className="dp-state">This source has no content yet.</p>

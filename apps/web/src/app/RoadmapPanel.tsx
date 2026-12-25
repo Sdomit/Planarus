@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, type ProjectRoadmap, type RoadmapPhase as RoadmapPhaseT, type RoadmapTaskRollup } from '../api/client'
 import { EmptyState } from './EmptyState'
 import { StatusBadge, toneFor } from './StatusBadge'
@@ -174,7 +175,7 @@ export default function RoadmapPanel({
   }, [projectId])
 
   if (error) return <p className="dp-state dp-error">{error}</p>
-  if (!roadmap) return <p className="dp-state">Loading roadmap…</p>
+  if (!roadmap) return <PanelSkeleton label="Loading roadmap…" />
 
   const t = roadmap.totals
 

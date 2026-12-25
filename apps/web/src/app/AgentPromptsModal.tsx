@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Modal } from './Modal'
 import { api, type McpInfo, type Project } from '../api/client'
 import CopyButton from './CopyButton'
 import { Icon } from './Icon'
@@ -73,14 +74,7 @@ export default function AgentPromptsModal({
     api.integrations?.mcp?.().then(setMcpInfo).catch(() => setMcpInfo(null))
   }, [])
 
-  useEffect(() => {
-    closeRef.current?.focus()
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onEscape)
-    return () => document.removeEventListener('keydown', onEscape)
-  }, [onClose])
+  useEffect(() => { closeRef.current?.focus() }, [])
 
   const selected: PromptProject | undefined = projects.find(project => project.id === projectId)
     ?? (currentProject?.id === projectId ? currentProject : undefined)
@@ -129,8 +123,7 @@ export default function AgentPromptsModal({
   ].join('\n') : null
 
   return (
-    <div className="modal-overlay" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-      <div className="modal modal-lg agent-prompts-dialog" role="dialog" aria-modal="true" aria-labelledby="agent-prompts-title">
+    <Modal className="modal-lg agent-prompts-dialog" labelledBy="agent-prompts-title" onClose={onClose}>
         <div className="modal-header">
           <div>
             <h2 className="modal-title" id="agent-prompts-title">Agent prompts</h2>
@@ -200,7 +193,6 @@ export default function AgentPromptsModal({
           <button type="button" className="btn btn-outline btn-sm" onClick={onOpenSettings}>Open MCP setup</button>
           <button type="button" className="btn btn-solid btn-sm" onClick={onClose}>Done</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

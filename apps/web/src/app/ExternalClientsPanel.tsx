@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { Modal } from './Modal'
 import {
   api,
   type ApiClientSummary,
@@ -24,14 +26,7 @@ function RawKeyModal({ apiKey, onClose }: { apiKey: string; onClose: () => void 
   const [copied, setCopied] = useState(false)
   const doneRef = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    doneRef.current?.focus()
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
+  useEffect(() => { doneRef.current?.focus() }, [])
 
   const copy = () => {
     void navigator.clipboard?.writeText(apiKey).then(
@@ -41,8 +36,7 @@ function RawKeyModal({ apiKey, onClose }: { apiKey: string; onClose: () => void 
   }
 
   return (
-    <div className="modal-overlay">
-      <div className="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="new-api-key-title">
+    <Modal className="modal-sm" labelledBy="new-api-key-title" onClose={onClose} backdropClose={false}>
         <div className="modal-header">
           <span className="modal-title" id="new-api-key-title">API key created</span>
         </div>
@@ -64,8 +58,7 @@ function RawKeyModal({ apiKey, onClose }: { apiKey: string; onClose: () => void 
           </button>
           <button ref={doneRef} type="button" className="btn btn-solid btn-sm" onClick={onClose}>Done</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -225,7 +218,7 @@ export default function ExternalClientsPanel(_props: ExternalClientsPanelProps =
       {error && <p className="ecp-error">{error}</p>}
 
       {loading
-        ? <p className="ecp-muted">Loading…</p>
+        ? <PanelSkeleton label="Loading…" shape="lines" />
         : clients.length === 0
           ? <p className="ecp-muted">No external API keys in this workspace.</p>
           : (

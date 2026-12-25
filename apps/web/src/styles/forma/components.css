@@ -13,6 +13,22 @@ button, input, select, textarea {
   color: inherit;
 }
 
+/* Hover feedback for anything clickable. :where() has no specificity, so a
+   component that declares its own transition always wins. */
+:where(button, a, summary, .cal-cell, .cal-chip, .ab-todo-row, .ck-att-row, .tl-open) {
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color     var(--duration-fast) var(--ease-standard),
+    color            var(--duration-fast) var(--ease-standard),
+    filter           var(--duration-fast) var(--ease-standard),
+    transform        var(--duration-fast) var(--ease-standard);
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
 /* ── BUTTONS ─────────────────────────────────────────────── */
 
 .btn {
@@ -36,7 +52,7 @@ button, input, select, textarea {
     border-color     var(--duration-fast) var(--ease-standard),
     color            var(--duration-fast) var(--ease-standard),
     box-shadow       var(--duration-fast) var(--ease-standard),
-    transform        var(--duration-fast) var(--ease-spring);
+    transform        var(--duration-fast) var(--ease-standard);
   text-decoration: none;
   outline: none;
   user-select: none;
@@ -102,10 +118,10 @@ button, input, select, textarea {
   color: var(--status-danger-fg);
   border-color: var(--status-danger-border);
 }
-.btn-destructive:hover {
-  background: var(--cd-100);
-  border-color: var(--cd-500);
-}
+/* Hover moves the border only. The label sits at about 4.6:1 on the resting
+   fill, so any tint of that fill drops it under 4.5:1, and the fixed light
+   tint used before put pink text on a pink fill in dark themes. */
+.btn-destructive:hover { border-color: var(--status-danger-fg); }
 
 /* Solid Neutral */
 .btn-neutral {
@@ -439,25 +455,29 @@ textarea.input { height: auto; padding: var(--space-2-5) var(--space-3); resize:
 
 /* ── MODAL ───────────────────────────────────────────────── */
 
-.modal-overlay {
-  position: fixed; inset: 0;
+/* A native <dialog> (see app/Modal.tsx): the browser centres it in the top
+   layer, so there is no overlay element and no z-index to manage. */
+.modal::backdrop {
   background: rgba(15, 15, 10, 0.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
-  display: flex; align-items: center; justify-content: center;
-  z-index: var(--z-modal); padding: var(--space-4);
-  animation: overlay-in var(--duration-normal) var(--ease-decelerate);
+  /* Literal timing: ::backdrop only inherits custom properties in newer engines. */
+  animation: overlay-in 200ms ease-out;
 }
 @keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
 
 .modal {
   background: var(--bg-surface);
+  color: var(--text-primary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-xl);
-  width: 100%; max-width: 480px;
-  animation: modal-in var(--duration-slow) var(--ease-spring);
+  margin: auto; padding: 0;
+  width: calc(100% - var(--space-8)); max-width: 480px;
+  /* A tall form on a short screen scrolls instead of losing its submit button. */
+  max-height: calc(100dvh - var(--space-8)); overflow-y: auto;
+  animation: modal-in var(--duration-normal) var(--ease-snap);
 }
 @keyframes modal-in {
-  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
   to   { opacity: 1; transform: scale(1)    translateY(0); }
 }
 .modal-sm  { max-width: 360px; }

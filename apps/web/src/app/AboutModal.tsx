@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Modal } from './Modal'
 import { api } from '../api/client'
 
 // Author + build details. The version comes from the API rather than a constant
@@ -44,20 +45,14 @@ export default function AboutModal({ onClose }: { onClose: () => void }) {
   const [version, setVersion] = useState<string | null>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    closeRef.current?.focus()
-    const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-    document.addEventListener('keydown', onEsc)
-    return () => document.removeEventListener('keydown', onEsc)
-  }, [onClose])
+  useEffect(() => { closeRef.current?.focus() }, [])
 
   useEffect(() => {
     api.info.get().then((i) => setVersion(i.version)).catch(() => setVersion('unknown'))
   }, [])
 
   return (
-    <div className="modal-overlay">
-      <div className="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <Modal className="modal-sm" labelledBy="about-title" onClose={onClose}>
         <div className="modal-header">
           <span className="modal-title" id="about-title">About Planarus</span>
         </div>
@@ -85,7 +80,6 @@ export default function AboutModal({ onClose }: { onClose: () => void }) {
             Close
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

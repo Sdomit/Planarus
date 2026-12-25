@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { leaveRef } from './leave'
 import { api, type NotificationItem } from '../api/client'
 import { Icon } from './Icon'
 import { StatusBadge } from './StatusBadge'
@@ -171,7 +172,8 @@ export default function NotificationsBell({
             onClick={() => setOpen(false)}
           />
           <div
-            className="card"
+            className="card ab-pop"
+            ref={leaveRef}
             role="dialog"
             aria-label="Notifications"
             style={{

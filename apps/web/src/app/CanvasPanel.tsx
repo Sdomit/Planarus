@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, type DocSummary } from '../api/client'
 import './docs-panel.css'
 
@@ -90,7 +91,7 @@ export default function CanvasPanel({ projectId, onBack }: CanvasPanelProps) {
   }
 
   if (error) return <p className="dp-state dp-error">{error}</p>
-  if (canvases === null) return <p className="dp-state">Loading canvas…</p>
+  if (canvases === null) return <PanelSkeleton label="Loading canvas…" />
 
   const active = canvases.find((d) => d.id === activeId) ?? null
 
@@ -148,7 +149,7 @@ export default function CanvasPanel({ projectId, onBack }: CanvasPanelProps) {
       </div>
 
       {active ? (
-        <Suspense fallback={<p className="dp-state">Loading canvas…</p>}>
+        <Suspense fallback={<PanelSkeleton label="Loading canvas…" />}>
           {/* key remounts the editor per canvas (and after a version bump from
               rename/delete) so each tab shows its own content, not the last one's. */}
           <CanvasEditor key={`${active.id}:${active.version}`} docId={active.id} onBack={onBack} />

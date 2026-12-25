@@ -5,6 +5,7 @@ import {
   type ApprovalDetail,
   type ApprovalSummary,
 } from '../api/client'
+import { PanelSkeleton } from './PanelSkeleton'
 import { EmptyState } from './EmptyState'
 import { fmtTimestamp } from './format'
 import { Icon } from './Icon'
@@ -302,7 +303,7 @@ export default function ApprovalQueuePanel({
       <div className="aqp-body">
         {/* Left: queue list */}
         <div className="aqp-list">
-          {loading && <p className="aqp-state">Loading approvals…</p>}
+          {loading && <PanelSkeleton label="Loading approvals…" />}
           {loadError && <p className="aqp-state aqp-error">{loadError}</p>}
           {!loading && !loadError && (
             <>

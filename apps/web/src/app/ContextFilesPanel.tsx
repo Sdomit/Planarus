@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, ContextFile, Project } from '../api/client'
 import './context-files-panel.css'
 
@@ -66,7 +67,7 @@ export default function ContextFilesPanel({ projectId }: { projectId: string }) 
     }
   }
 
-  if (loading) return <p className="cf-state">Loading context files…</p>
+  if (loading) return <PanelSkeleton label="Loading context files…" />
 
   if (error) {
     return (

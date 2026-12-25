@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, type McpInfo, type Workspace } from '../api/client'
 import CopyButton from './CopyButton'
 import agentPrompt from '../../../../docs/guide/planarus-agent-prompt.md?raw'
@@ -101,7 +102,7 @@ export default function McpCard() {
   }, [workspaceId])
 
   if (error) return <section><h3 style={{ marginTop: 0 }}>MCP</h3><p className="form-error" role="alert">{error}</p></section>
-  if (!info) return <section><h3 style={{ marginTop: 0 }}>MCP</h3><p style={{ color: 'var(--text-tertiary)' }}>Loading…</p></section>
+  if (!info) return <section><h3 style={{ marginTop: 0 }}>MCP</h3><PanelSkeleton label="Loading MCP status…" shape="lines" /></section>
 
   const cap = capabilityJson(tier, workspaceId, projectIds, fmt === 'codex' ? 'codex' : fmt === 'cli' ? 'claude' : 'mcp')
   const config = fmt === 'json' ? jsonConfig(info, cap) : fmt === 'cli' ? cliConfig(info, cap) : codexConfig(info, cap)

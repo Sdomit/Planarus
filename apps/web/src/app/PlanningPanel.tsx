@@ -1,4 +1,7 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { Modal } from './Modal'
+import { reducedMotion } from './leave'
 import {
   api, Blocker, ChecklistItem, Comment, Decision, DocSummary, EntityConnection, Link, MemberRead, Milestone, Phase, Project, Risk, Stage, StatusOption, Task,
 } from '../api/client'
@@ -262,7 +265,7 @@ export default function PlanningPanel({
     if (!focusEntityId || loading) return
     const el = document.getElementById(`pp-entity-${focusEntityId}`)
     if (!el) return
-    el.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+    el.scrollIntoView?.({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
     el.classList.add('pp-row-focus')
     const timer = setTimeout(() => el.classList.remove('pp-row-focus'), 2500)
     return () => clearTimeout(timer)
@@ -454,7 +457,7 @@ export default function PlanningPanel({
     }
   }
 
-  if (loading) return <p className="pp-state">Loading…</p>
+  if (loading) return <PanelSkeleton label="Loading…" />
   if (error) return (
     <div className="pp-state">
       <p style={{ color: 'var(--status-danger-fg)', margin: 0 }}>{error}</p>
@@ -1320,24 +1323,14 @@ function TaskDialog({ task, phases, stages, projectId, onClose, onTaskUpdated, s
   task: Task; phases: Phase[]; stages: Stage[]; projectId: string
   onClose: () => void; onTaskUpdated: (task: Task) => void; statusKeys?: string[]
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { ref.current?.showModal?.() }, [])
-  // jsdom has no close(); fall back to the onClose callback directly so the
-  // dismiss path is still exercisable under test (mirrors StatusManager's close).
-  const close = () => { const d = ref.current; if (d?.close) d.close(); else onClose() }
   return (
-    <dialog
-      ref={ref}
-      className="pp-dialog"
-      onClose={onClose}
-      onClick={e => { if (e.target === ref.current) close() }}
-    >
+    <Modal className="pp-dialog" labelledBy="pp-task-dialog-title" onClose={onClose}>
       <div className="pp-dialog-head">
-        <span className="pp-dialog-title">{task.title}</span>
-        <button type="button" className="btn btn-outline btn-sm" onClick={close} aria-label="Close">✕</button>
+        <span className="pp-dialog-title" id="pp-task-dialog-title">{task.title}</span>
+        <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
       </div>
       <TaskDetailBody task={task} phases={phases} stages={stages} projectId={projectId} onTaskUpdated={onTaskUpdated} statusKeys={statusKeys} />
-    </dialog>
+    </Modal>
   )
 }
 

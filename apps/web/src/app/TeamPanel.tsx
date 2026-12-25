@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { Modal } from './Modal'
 import {
   api,
   type AdminUser,
@@ -81,14 +83,7 @@ function TempPasswordModal({
   const [copied, setCopied] = useState(false)
   const doneRef = useRef<HTMLButtonElement>(null)
 
-  useEffect(() => {
-    doneRef.current?.focus()
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
-  }, [onClose])
+  useEffect(() => { doneRef.current?.focus() }, [])
 
   const copy = () => {
     void navigator.clipboard?.writeText(password).then(
@@ -98,8 +93,7 @@ function TempPasswordModal({
   }
 
   return (
-    <div className="modal-overlay">
-      <div className="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="temp-pw-title">
+    <Modal className="modal-sm" labelledBy="temp-pw-title" onClose={onClose} backdropClose={false}>
         <div className="modal-header">
           <span className="modal-title" id="temp-pw-title">{title}</span>
         </div>
@@ -127,8 +121,7 @@ function TempPasswordModal({
           </button>
           <button ref={doneRef} type="button" className="btn btn-solid btn-sm" onClick={onClose}>Done</button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -262,7 +255,7 @@ function AccountsSection({
       )}
 
       {error && <p className="form-error" role="alert" style={{ margin: 0 }}>{error}</p>}
-      {!users && !error && <p style={{ margin: 0, color: 'var(--text-tertiary)' }}>Loading…</p>}
+      {!users && !error && <PanelSkeleton label="Loading people…" shape="lines" />}
 
       {users && (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
@@ -397,7 +390,7 @@ function WorkspaceMembers({
       )}
 
       {error && <p className="form-error" role="alert" style={{ margin: 0 }}>{error}</p>}
-      {!members && !error && <p style={{ margin: 0, color: 'var(--text-tertiary)' }}>Loading…</p>}
+      {!members && !error && <PanelSkeleton label="Loading members…" shape="lines" />}
 
       {members && (
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
@@ -555,7 +548,7 @@ export default function TeamPanel() {
         />
       )}
 
-      {workspaces === null && <p style={{ color: 'var(--text-tertiary)' }}>Loading workspaces…</p>}
+      {workspaces === null && <PanelSkeleton label="Loading workspaces…" shape="lines" />}
       {workspaces?.map((ws) => {
         const myRole = roleFor(ws.id)
         if (!myRole) return null

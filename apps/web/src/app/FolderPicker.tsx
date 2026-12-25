@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Modal } from './Modal'
 import { api, type FsListing } from '../api/client'
 import { Icon } from './Icon'
 
@@ -31,10 +32,9 @@ export default function FolderPicker({ title, onSelect, onClose }: {
   useEffect(() => { void load() }, [load])
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
+    <Modal labelledBy="fp-modal-title" onClose={onClose} style={{ maxWidth: 560 }}>
         <div className="modal-header">
-          <h2 className="modal-title">{title ?? 'Choose a folder'}</h2>
+          <h2 className="modal-title" id="fp-modal-title">{title ?? 'Choose a folder'}</h2>
           <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
             <Icon name="x" className="ic-18" />
           </button>
@@ -105,7 +105,6 @@ export default function FolderPicker({ title, onSelect, onClose }: {
             Use this folder
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

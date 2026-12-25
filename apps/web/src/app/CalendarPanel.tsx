@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { Modal } from './Modal'
 import { api, type CalendarConnection, type CalendarItem } from '../api/client'
 import {
   DAY_HOURS, MONTH_NAMES, WEEKDAY_NAMES, addDaysIso, addMonths, daySpan, dayKeyOf,
@@ -238,7 +240,7 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
 
       {error && <p className="cal-error" role="alert">{error}</p>}
       {loading && items.length === 0 ? (
-        <p className="cal-state">Loading…</p>
+        <PanelSkeleton label="Loading calendar…" />
       ) : view === 'month' ? (
         <MonthGrid year={anchor.year} month={anchor.month} monthMap={monthMap} {...gridProps} />
       ) : view === 'agenda' ? (
@@ -258,15 +260,11 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
 
 // ── External sync (Google / Microsoft) ────────────────────────────────────
 function CalendarSyncDialog({ projectId, onClose }: { projectId: string; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const [providers, setProviders] = useState<string[]>([])
   const [connections, setConnections] = useState<CalendarConnection[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
-
-  useEffect(() => { ref.current?.showModal?.() }, [])
-  const close = () => ref.current?.close()
 
   const refresh = useCallback(async () => {
     setLoading(true)
@@ -309,13 +307,13 @@ function CalendarSyncDialog({ projectId, onClose }: { projectId: string; onClose
   }
 
   return (
-    <dialog ref={ref} className="cal-dialog" onClose={onClose} onClick={e => { if (e.target === ref.current) close() }}>
+    <Modal className="cal-dialog" labelledBy="cal-dialog-title" onClose={onClose}>
       <div className="cal-dialog-form">
         <div className="cal-dialog-head">
-          <span className="cal-dialog-title">Calendar sync</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={close} aria-label="Close">✕</button>
+          <span className="cal-dialog-title" id="cal-dialog-title">Calendar sync</span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
         </div>
-        {loading ? <p className="cal-state">Loading…</p> : (
+        {loading ? <PanelSkeleton label="Loading sync status…" shape="lines" /> : (
           <>
             {connections.length > 0 && (
               <div className="cal-sync-list">
@@ -354,7 +352,7 @@ function CalendarSyncDialog({ projectId, onClose }: { projectId: string; onClose
           </>
         )}
       </div>
-    </dialog>
+    </Modal>
   )
 }
 
@@ -588,14 +586,10 @@ function AgendaList({ from, to, itemsForDay, onOpen, today }: {
 function EventDialog({ projectId, draft, onClose, onSaved }: {
   projectId: string; draft: EventDraft; onClose: () => void; onSaved: () => void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const [form, setForm] = useState<EventDraft>(draft)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const editing = Boolean(form.id)
-
-  useEffect(() => { ref.current?.showModal?.() }, [])
-  const close = () => ref.current?.close()
 
   async function save(e: React.FormEvent) {
     e.preventDefault()
@@ -628,13 +622,13 @@ function EventDialog({ projectId, draft, onClose, onSaved }: {
   }
 
   return (
-    <dialog ref={ref} className="cal-dialog" onClose={onClose} onClick={e => { if (e.target === ref.current) close() }}>
+    <Modal className="cal-dialog" labelledBy="cal-dialog-title" onClose={onClose}>
       <form className="cal-dialog-form" onSubmit={save}>
         <div className="cal-dialog-head">
-          <span className="cal-dialog-title">{editing ? 'Edit event' : 'New event'}</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={close} aria-label="Close">✕</button>
+          <span className="cal-dialog-title" id="cal-dialog-title">{editing ? 'Edit event' : 'New event'}</span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
         </div>
-        <input className="input" required placeholder="Event title" aria-label="Event title"
+        <input className="input" required data-autofocus placeholder="Event title" aria-label="Event title"
           value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />
         <label className="cal-field-check">
           <input type="checkbox" checked={form.all_day} onChange={e => setForm(f => ({ ...f, all_day: e.target.checked }))} />
@@ -709,11 +703,11 @@ function EventDialog({ projectId, draft, onClose, onSaved }: {
             <button type="button" className="btn btn-outline btn-sm cal-del" onClick={remove} disabled={saving}>Delete</button>
           )}
           <div className="cal-dialog-foot-right">
-            <button type="button" className="btn btn-outline btn-sm" onClick={close} disabled={saving}>Cancel</button>
+            <button type="button" className="btn btn-outline btn-sm" onClick={onClose} disabled={saving}>Cancel</button>
             <button type="submit" className="btn btn-solid btn-sm" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
           </div>
         </div>
       </form>
-    </dialog>
+    </Modal>
   )
 }

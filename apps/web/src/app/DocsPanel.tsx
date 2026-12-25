@@ -2,6 +2,8 @@ import {
   createContext, forwardRef, lazy, Suspense, useCallback, useContext, useEffect, useImperativeHandle,
   useMemo, useRef, useState, type ReactNode,
 } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { leaveRef } from './leave'
 import {
   useEditor, useEditorState, EditorContent, ReactNodeViewRenderer, ReactRenderer,
   NodeViewWrapper, NodeViewContent,
@@ -1812,7 +1814,7 @@ function DocEditor({ docId, onBack, onRemoved, onOpenDoc, startEditing, initialT
     return docAncestors(doc.id, idMap)
   }, [doc, docIndex])
 
-  if (loading) return <p className="dp-state">Loading doc…</p>
+  if (loading) return <PanelSkeleton label="Loading doc…" />
   if (loadError) return <p className="dp-state dp-error">{loadError}</p>
   if (!doc) return <p className="dp-state dp-error">Doc not found.</p>
 
@@ -1894,7 +1896,7 @@ function DocEditor({ docId, onBack, onRemoved, onOpenDoc, startEditing, initialT
                   </DragHandle>
                 )}
                 {dragMenuPos !== null && editor && (
-                  <div className="dp-drag-menu" role="menu" onMouseLeave={() => setDragMenuPos(null)}
+                  <div className="dp-drag-menu" role="menu" ref={leaveRef} onMouseLeave={() => setDragMenuPos(null)}
                     style={(() => {
                       const rect = editor.view.coordsAtPos(dragMenuPos)
                       return { position: 'fixed', top: rect.bottom + 4, left: rect.left }
@@ -2122,7 +2124,7 @@ export default function DocsPanel({ projectId, onClose, docType, captureTitle, i
       >
         {view === 'editor' && selected && (
           selected.format === 'excalidraw'
-            ? <Suspense fallback={<p className="dp-state">Loading canvas…</p>}>
+            ? <Suspense fallback={<PanelSkeleton label="Loading canvas…" />}>
                 <CanvasEditor docId={selected.id} onBack={goBack} />
               </Suspense>
             : <DocEditor docId={selected.id} onBack={goBack} onRemoved={handleRemoved} onOpenDoc={openDocById}

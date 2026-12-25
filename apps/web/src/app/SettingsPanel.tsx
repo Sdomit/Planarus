@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, type AppSettings, type AppSettingsUpdate } from '../api/client'
 import ExternalClientsPanel from './ExternalClientsPanel'
 import RestApiCard from './RestApiCard'
@@ -62,7 +63,7 @@ export default function SettingsPanel() {
       .finally(() => setSaving(false))
   }
 
-  if (loading) return <p style={{ color: 'var(--text-tertiary)' }}>Loading…</p>
+  if (loading) return <PanelSkeleton label="Loading settings…" />
   if (!s) return <p className="form-error" role="alert">{error ?? 'Failed to load settings.'}</p>
 
   const yn = (b: boolean) => (b ? 'Yes' : 'No')

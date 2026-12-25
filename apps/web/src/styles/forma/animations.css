@@ -40,15 +40,19 @@
 
 /* ── UTILITY CLASSES ─────────────────────────────────────── */
 
-.anim-fade-in       { animation: fa-fade-in       var(--duration-normal) var(--ease-decelerate) both; }
-.anim-fade-in-up    { animation: fa-fade-in-up    var(--duration-slow)   var(--ease-decelerate) both; }
-.anim-fade-in-down  { animation: fa-fade-in-down  var(--duration-slow)   var(--ease-decelerate) both; }
-.anim-fade-in-left  { animation: fa-fade-in-left  var(--duration-slow)   var(--ease-decelerate) both; }
-.anim-fade-in-right { animation: fa-fade-in-right var(--duration-slow)   var(--ease-decelerate) both; }
-.anim-scale-in      { animation: fa-scale-in      var(--duration-slow)   var(--ease-spring)     both; }
-.anim-pop-in        { animation: fa-pop-in        var(--duration-slow)   var(--ease-spring)     both; }
-.anim-slide-up      { animation: fa-slide-up      var(--duration-slow)   var(--ease-snap)       both; }
-.anim-slide-down    { animation: fa-slide-down    var(--duration-slow)   var(--ease-snap)       both; }
+/* Entrances fill backwards only. Filling forwards leaves a transform on the
+   element for good, which makes it the containing block for any fixed child
+   and a stacking context that later siblings paint over. */
+
+.anim-fade-in       { animation: fa-fade-in       var(--duration-normal) var(--ease-decelerate) backwards; }
+.anim-fade-in-up    { animation: fa-fade-in-up    var(--duration-slow)   var(--ease-decelerate) backwards; }
+.anim-fade-in-down  { animation: fa-fade-in-down  var(--duration-slow)   var(--ease-decelerate) backwards; }
+.anim-fade-in-left  { animation: fa-fade-in-left  var(--duration-slow)   var(--ease-decelerate) backwards; }
+.anim-fade-in-right { animation: fa-fade-in-right var(--duration-slow)   var(--ease-decelerate) backwards; }
+.anim-scale-in      { animation: fa-scale-in      var(--duration-slow)   var(--ease-spring)     backwards; }
+.anim-pop-in        { animation: fa-pop-in        var(--duration-slow)   var(--ease-spring)     backwards; }
+.anim-slide-up      { animation: fa-slide-up      var(--duration-slow)   var(--ease-snap)       backwards; }
+.anim-slide-down    { animation: fa-slide-down    var(--duration-slow)   var(--ease-snap)       backwards; }
 .anim-fade-out      { animation: fa-fade-out      var(--duration-normal) var(--ease-accelerate) both; }
 .anim-scale-out     { animation: fa-scale-out     var(--duration-normal) var(--ease-accelerate) both; }
 
@@ -77,6 +81,30 @@
   .anim-pulse, .anim-bounce, .anim-shake, .anim-wiggle, .anim-heartbeat {
     animation: none !important;
   }
+}
+
+/* ── MENUS AND POPOVERS ──────────────────────────────────── */
+
+/* Grow from the trigger's edge. The exit is app/leave.ts. */
+@keyframes fa-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+.ab-menu-pop, .ab-pop, .ab-projsel-menu, .ab-search-results,
+.pp-inline-status-menu, .dp-suggest-menu, .dp-drag-menu {
+  transform-origin: top right;
+  animation: fa-menu-in 140ms var(--ease-snap);
+}
+.ab-projsel-menu { transform-origin: top; }
+.dp-suggest-menu, .dp-drag-menu { transform-origin: top left; }
+.ab-menu-overlay { animation: fa-fade-in var(--duration-normal) var(--ease-decelerate); }
+
+/* Reduced motion: overlays still fade, so opening and closing stays legible,
+   but nothing travels, lifts or loops. !important because the component
+   rules live in stylesheets that load after this one. */
+@media (prefers-reduced-motion: reduce) {
+  .modal, .ab-menu-pop, .ab-pop, .ab-projsel-menu, .ab-search-results,
+  .pp-inline-status-menu, .dp-suggest-menu, .dp-drag-menu { animation-name: fa-fade-in !important; }
+  .card-interactive:hover, .ab-task-card:hover, .ab-swatch:hover, .btn:active { transform: none !important; }
+  .ab-sidebar { transition: none !important; }
+  .skeleton, .live-dot::before { animation: none !important; }
 }
 
 /* ── LOADING COMPONENTS ──────────────────────────────────── */
@@ -119,6 +147,20 @@
 .skeleton-title { height: 18px; }
 .skeleton-block { height: 100px; border-radius: var(--radius-md); }
 .skeleton-circle { border-radius: var(--radius-full); }
+
+/* Panel placeholders (app/PanelSkeleton.tsx). Held back briefly so a fast
+   local response never flashes one. */
+.ab-skel { display: flex; flex-direction: column; gap: var(--space-3); animation: fa-fade-in var(--duration-normal) var(--ease-decelerate) 150ms backwards; }
+.ab-skel > .skeleton, .ab-skel-grid > .skeleton { display: block; }
+.ab-skel-cards { gap: var(--space-6); }
+.ab-skel-lines { padding: var(--space-2) 0; }
+.ab-skel-lines > .skeleton:last-child { width: 60%; }
+.ab-skel-head { width: min(220px, 50%); height: 22px; margin-bottom: var(--space-2); }
+.ab-skel-row  { height: 44px; border-radius: var(--radius-md); }
+.ab-skel-grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.ab-skel-grid-wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.ab-skel-tile { height: 118px; border-radius: var(--radius-xl); }
+.ab-skel-card { height: 210px; border-radius: var(--radius-xl); }
 
 /* Progress — indeterminate */
 .progress-track {

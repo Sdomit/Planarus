@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, type AgentRun, type AgentRunAnalytics } from '../api/client'
 import { fmtTimestamp } from './format'
 import { StatusBadge } from './StatusBadge'
@@ -70,7 +71,7 @@ export default function AgentRunsPanel({ projectId }: { projectId: string }) {
   }
 
   if (error) return <p className="dp-state dp-error">{error}</p>
-  if (!analytics) return <p className="dp-state">Loading agent runs…</p>
+  if (!analytics) return <PanelSkeleton label="Loading agent runs…" />
 
   const topFamily =
     Object.entries(analytics.by_family).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import {
   api,
   type ContextPackPreview,
@@ -146,7 +147,7 @@ export default function ContextPackBuilder({ projectId }: ContextPackBuilderProp
       return next
     })
 
-  if (loading) return <p className="cpb-state">Loading sources…</p>
+  if (loading) return <PanelSkeleton label="Loading sources…" />
   if (loadError) return <p className="cpb-state" style={{ color: 'var(--status-danger-fg)' }}>{loadError}</p>
   if (!profilesData || !sources) return <p className="cpb-state">No data available.</p>
 

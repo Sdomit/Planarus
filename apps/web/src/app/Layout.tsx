@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { leaveRef } from './leave'
 import Dashboard from './Dashboard'
 import CockpitPanel from './CockpitPanel'
 import PlanningPanel, { type TabKey as PlanningTabKey } from './PlanningPanel'
@@ -613,7 +615,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   return (
     <div className="ab-app">
       {mobileMenuOpen && (
-        <div className="ab-menu-overlay" aria-hidden="true" onClick={() => {
+        <div className="ab-menu-overlay" ref={leaveRef} aria-hidden="true" onClick={() => {
           closeMenu()
           menuBtnRef.current?.focus()
         }} />
@@ -655,7 +657,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
               <Icon name="chevron-down" className="ic-14" />
             </button>
             {projMenuOpen && (
-              <div className="ab-projsel-menu" role="listbox">
+              <div className="ab-projsel-menu" ref={leaveRef} role="listbox">
                 <button
                   type="button"
                   className="ab-projsel-item"
@@ -750,7 +752,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
               <Icon name="chevron-down" className="ic-14" />
             </button>
             {acctMenuOpen && (
-              <div className="ab-projsel-menu ab-acct-menu">
+              <div className="ab-projsel-menu ab-acct-menu" ref={leaveRef}>
                 <div className="ab-projsel-empty">
                   {me ? (
                     `Signed in · ${me.memberships[0]?.role ?? 'member'}`
@@ -840,7 +842,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
               <kbd>{typeof navigator !== 'undefined' && /Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
             </label>
             {searchOpen && searchQuery.trim() && (
-              <div className="ab-search-results" id="ab-search-results" aria-label="Quick navigation results">
+              <div className="ab-search-results" ref={leaveRef} id="ab-search-results" aria-label="Quick navigation results">
                 {searchResults.length === 0 ? (
                   <div className="ab-search-empty">No matching view</div>
                 ) : searchResults.map(result => (
@@ -896,7 +898,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
               {mainView === 'timeline' && (project ? <TimelinePanel projectId={project.id} /> : placeholder)}
               {mainView === 'calendar' && (project ? <CalendarPanel projectId={project.id} onOpenPlanning={() => navigate('planning', { planningTab: 'tasks' })} /> : placeholder)}
               {mainView === 'docs' && (project ? (
-                <Suspense fallback={<p className="dp-state">Loading docs…</p>}>
+                <Suspense fallback={<PanelSkeleton label="Loading docs…" />}>
                   <DocsPanel
                     projectId={project.id} onClose={() => setMainView('dashboard')}
                     captureTitle={capture?.type === 'doc' ? captureTitle(capture) : undefined}
@@ -906,7 +908,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
                 </Suspense>
               ) : placeholder)}
               {mainView === 'notes' && (project ? (
-                <Suspense fallback={<p className="dp-state">Loading notes…</p>}>
+                <Suspense fallback={<PanelSkeleton label="Loading notes…" />}>
                   <DocsPanel key="notes" projectId={project.id} docType="note" onClose={() => setMainView('dashboard')} />
                 </Suspense>
               ) : placeholder)}

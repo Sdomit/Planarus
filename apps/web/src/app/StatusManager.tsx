@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import { Modal } from './Modal'
 import { api, StatusCategory, StatusOption } from '../api/client'
 import { StatusBadge, type ToneKind } from './StatusBadge'
 
@@ -29,15 +30,6 @@ export function StatusManager({
   onClose: () => void
   onChanged: () => Promise<void> | void
 }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const d = ref.current
-    if (!d) return
-    try { d.showModal?.() } catch { /* environments without modal support */ }
-    if (!d.open) d.setAttribute('open', '')  // fallback so the dialog is visible
-  }, [])
-  const close = () => { const d = ref.current; if (d?.close) d.close(); else onClose() }
-
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [newLabel, setNewLabel] = useState('')
@@ -91,15 +83,10 @@ export function StatusManager({
   }
 
   return (
-    <dialog
-      ref={ref}
-      className="pp-dialog"
-      onClose={onClose}
-      onClick={e => { if (e.target === ref.current) close() }}
-    >
+    <Modal className="pp-dialog" labelledBy="sm-dialog-title" onClose={onClose}>
       <div className="pp-dialog-head">
-        <span className="pp-dialog-title">Manage statuses</span>
-        <button type="button" className="btn btn-outline btn-sm" onClick={close} aria-label="Close">✕</button>
+        <span className="pp-dialog-title" id="sm-dialog-title">Manage statuses</span>
+        <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
       </div>
 
       <div className="pp-task-details sm-body">
@@ -181,6 +168,6 @@ export function StatusManager({
           <button type="submit" className="btn btn-solid btn-sm" disabled={busy || !newLabel.trim()}>Add</button>
         </form>
       </div>
-    </dialog>
+    </Modal>
   )
 }

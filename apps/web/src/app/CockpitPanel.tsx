@@ -3,6 +3,7 @@ import {
   api, Project, Task, Risk, Milestone, Decision,
   type Blocker, type NotificationItem, type ProjectRoadmap, type TimelineEvent,
 } from '../api/client'
+import { PanelSkeleton } from './PanelSkeleton'
 import { StatusBadge } from './StatusBadge'
 import { Icon } from './Icon'
 import GitSnapshotPanel from './GitSnapshotPanel'
@@ -85,7 +86,7 @@ export default function CockpitPanel({
 
   useEffect(() => { void load() }, [load])
 
-  if (loading) return <div className="ab-state"><span className="spinner spinner-sm" /> Loading cockpit…</div>
+  if (loading) return <PanelSkeleton label="Loading cockpit…" shape="cards" />
   if (error) {
     return (
       <div className="ab-state ab-state-error">

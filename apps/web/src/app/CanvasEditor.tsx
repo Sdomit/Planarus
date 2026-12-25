@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
+import { Modal } from './Modal'
 import { Excalidraw, serializeAsJSON, convertToExcalidrawElements } from '@excalidraw/excalidraw'
 import '@excalidraw/excalidraw/index.css'
 import { api, type Doc, type Comment } from '../api/client'
@@ -383,7 +385,7 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
     if (marker) canvas.scrollToContent([marker], { fitToContent: false })
   }, [])
 
-  if (loading) return <p className="dp-state">Loading canvas…</p>
+  if (loading) return <PanelSkeleton label="Loading canvas…" />
   if (loadError) return <p className="dp-state dp-error">{loadError}</p>
   if (!doc || !scene) return <p className="dp-state dp-error">Canvas not found.</p>
 
@@ -460,18 +462,7 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
         <span className={`dp-save-label ${saveState}`} style={{ marginLeft: 'auto' }}>{saveLabel}</span>
 
         {pickerOpen && (
-          <div className="modal-overlay" onClick={() => setPickerOpen(false)}>
-            <div
-              className="modal modal-xl"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="cv-pick-title"
-              onClick={(e) => e.stopPropagation()}
-              onKeyDown={(e) => {
-                if (e.key === 'Escape') setPickerOpen(false)
-                if (e.key === 'Enter' && shownGroups.length) insertCard(shownGroups[0][1][0])
-              }}
-            >
+          <Modal className="modal-xl" labelledBy="cv-pick-title" onClose={() => setPickerOpen(false)}>
               <div className="modal-header">
                 <span className="modal-title" id="cv-pick-title">Insert from project</span>
                 <button type="button" className="modal-close" onClick={() => setPickerOpen(false)} aria-label="Close">✕</button>
@@ -480,11 +471,13 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
                 <input
                   className="input"
                   type="search"
-                  autoFocus
+                  data-autofocus
                   placeholder="Search by title, kind or status — Enter inserts the first match"
                   aria-label="Search project items"
                   value={pickerQuery}
                   onChange={(e) => setPickerQuery(e.target.value)}
+                  // On the field, not the dialog: Enter on a focused item must insert that item.
+                  onKeyDown={(e) => { if (e.key === 'Enter' && shownGroups.length) insertCard(shownGroups[0][1][0]) }}
                 />
                 <div className="cv-pick-count">
                   {entities.length === 0
@@ -519,8 +512,7 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
                   ))}
                 </div>
               </div>
-            </div>
-          </div>
+          </Modal>
         )}
 
         {detailsOpen && live && (

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { leaveRef } from './leave'
 import { StatusBadge, type ToneKind } from './StatusBadge'
 
 /**
@@ -49,7 +50,7 @@ export function InlineStatusSelect({
         <StatusBadge kind={kind} value={value} color={colorOf?.(value)} />
       </button>
       {open && (
-        <div className="pp-inline-status-menu" role="listbox">
+        <div className="pp-inline-status-menu" ref={leaveRef} role="listbox">
           {options.map(opt => (
             <button
               key={opt}

@@ -16,6 +16,9 @@
 
 .ab-proj-grid { align-items: start; }
 .ab-proj { min-width: 0; }
+/* The hover lift makes each card a stacking context, so without this the cards
+   after it paint over its open menu. */
+.ab-proj:has(.ab-menu-pop) { z-index: var(--z-raised); }
 .ab-proj-name, .ab-proj-sub { overflow-wrap: anywhere; }
 .ab-proj-desc {
   color: var(--text-secondary);

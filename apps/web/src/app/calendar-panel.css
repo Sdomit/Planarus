@@ -83,12 +83,6 @@
 .cal-cols--1 .cal-chip { padding: var(--space-2) var(--space-3); font-size: var(--text-sm); }
 
 /* ── Event dialog ────────────────────────────────────────── */
-.cal-dialog {
-  border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 0;
-  background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-xl);
-  width: min(480px, 92vw);
-}
-.cal-dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
 .cal-dialog-form { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
 .cal-dialog-head { display: flex; align-items: center; justify-content: space-between; }
 .cal-dialog-title { font-size: var(--text-md); font-weight: var(--weight-semibold); color: var(--text-primary); }

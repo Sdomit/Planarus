@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type FormEvent, type MouseEvent } from 'react'
+import { PanelSkeleton } from './PanelSkeleton'
 import { api, Project, Workspace, Task, Risk, type ProjectMode } from '../api/client'
 import FolderPicker from './FolderPicker'
 import { StatusBadge } from './StatusBadge'
 import { Icon } from './Icon'
+import { Menu, MenuItem } from './Menu'
+import { Modal } from './Modal'
 import {
   UNCATEGORIZED,
   assignCategory,
@@ -53,7 +56,6 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
   const [showArchived, setShowArchived] = useState(false)
   const [activeCat, setActiveCat] = useState<string | null>(null)
   const [cats, setCats] = useState<string[]>(listCategories())
-  const [menuFor, setMenuFor] = useState<string | null>(null)
   const [moveFor, setMoveFor] = useState<Project | null>(null)
   const [editFor, setEditFor] = useState<Project | null>(null)
   const [delFor, setDelFor] = useState<Project | null>(null)
@@ -134,7 +136,6 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
 
   // Run an action then refresh; errors surface in the banner.
   async function act(fn: () => Promise<unknown>) {
-    setMenuFor(null)
     try {
       await fn()
       await loadData()
@@ -188,7 +189,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
     setMoveFor(null)
   }
 
-  if (loading) return <div className="ab-state"><span className="spinner spinner-sm" /> Loading projects…</div>
+  if (loading) return <PanelSkeleton label="Loading projects…" shape="cards" />
   if (error) {
     return (
       <div className="ab-state ab-state-error">
@@ -292,7 +293,8 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
                 role="button"
                 tabIndex={0}
                 onClick={open}
-                onKeyDown={(e) => { if (e.key === 'Enter') open() }}
+                // Only when the card itself has focus: Enter on its menu must not also open the project.
+                onKeyDown={(e) => { if (e.key === 'Enter' && e.target === e.currentTarget) open() }}
                 style={archived ? { opacity: 0.72 } : undefined}
               >
                 <div className="ab-proj-top">
@@ -302,43 +304,23 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
                     <div className="ab-proj-sub">{nm.rest || p.slug}</div>
                   </div>
                   <StatusBadge kind="project" value={p.status} />
-                  <div style={{ position: 'relative' }} onClick={stop}>
-                    <button
-                      className="btn btn-ghost btn-sm"
-                      type="button"
-                      aria-label="Project actions"
-                      style={{ padding: '2px 8px', lineHeight: 1 }}
-                      onClick={() => setMenuFor((m) => (m === p.id ? null : p.id))}
-                    >⋯</button>
-                    {menuFor === p.id && (
-                      <>
-                        <div style={{ position: 'fixed', inset: 0, zIndex: 40 }} onClick={() => setMenuFor(null)} />
-                        <div
-                          role="menu"
-                          style={{
-                            position: 'absolute', right: 0, top: 'calc(100% + 4px)', zIndex: 41,
-                            minWidth: 180, background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)',
-                            borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-md)', padding: 'var(--space-1)',
-                            display: 'flex', flexDirection: 'column',
-                          }}
-                        >
-                          <MenuItem onClick={() => { setMenuFor(null); setEditFor(p) }}>Edit details…</MenuItem>
-                          <MenuItem onClick={() => { setMenuFor(null); onOpenAgentPrompts?.(p) }}>Agent prompts…</MenuItem>
-                          {!archived && <MenuItem onClick={() => act(() => api.projects.update(p.id, { status: 'active' }))}>Set active</MenuItem>}
-                          {!archived && <MenuItem onClick={() => act(() => api.projects.update(p.id, { status: 'done' }))}>Set done</MenuItem>}
-                          <MenuItem onClick={() => act(() => api.projects.duplicate(p.id))}>Duplicate</MenuItem>
-                          <MenuItem onClick={() => { setMenuFor(null); setMoveFor(p) }}>Move to category…</MenuItem>
-                          {archived
-                            ? <MenuItem onClick={() => act(() => api.projects.unarchive(p.id))}>Restore</MenuItem>
-                            : <MenuItem onClick={() => act(() => api.projects.archive(p.id))}>Archive</MenuItem>}
-                          {/* Archiving first is the recommended route, not a required
-                              one: a project created by mistake should not have to be
-                              filed away before it can go. The type-the-title modal is
-                              the guard either way. */}
-                          <MenuItem danger onClick={() => { setMenuFor(null); setDelFor(p); setDelText('') }}>Delete permanently…</MenuItem>
-                        </div>
-                      </>
-                    )}
+                  <div onClick={stop}>
+                    <Menu label="Project actions">
+                      <MenuItem onClick={() => setEditFor(p)}>Edit details…</MenuItem>
+                      <MenuItem onClick={() => onOpenAgentPrompts?.(p)}>Agent prompts…</MenuItem>
+                      {!archived && <MenuItem onClick={() => act(() => api.projects.update(p.id, { status: 'active' }))}>Set active</MenuItem>}
+                      {!archived && <MenuItem onClick={() => act(() => api.projects.update(p.id, { status: 'done' }))}>Set done</MenuItem>}
+                      <MenuItem onClick={() => act(() => api.projects.duplicate(p.id))}>Duplicate</MenuItem>
+                      <MenuItem onClick={() => setMoveFor(p)}>Move to category…</MenuItem>
+                      {archived
+                        ? <MenuItem onClick={() => act(() => api.projects.unarchive(p.id))}>Restore</MenuItem>
+                        : <MenuItem onClick={() => act(() => api.projects.archive(p.id))}>Archive</MenuItem>}
+                      {/* Archiving first is the recommended route, not a required
+                          one: a project created by mistake should not have to be
+                          filed away before it can go. The type-the-title modal is
+                          the guard either way. */}
+                      <MenuItem danger onClick={() => { setDelFor(p); setDelText('') }}>Delete permanently…</MenuItem>
+                    </Menu>
                   </div>
                 </div>
                 {p.summary && <div className="ab-proj-desc" title={p.summary}>{p.summary}</div>}
@@ -363,10 +345,9 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
       )}
 
       {showCreate && (
-        <div className="modal-overlay" onClick={() => setShowCreate(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <Modal labelledBy="np-modal-title" onClose={() => setShowCreate(false)}>
             <div className="modal-header">
-              <h2 className="modal-title">New project</h2>
+              <h2 className="modal-title" id="np-modal-title">New project</h2>
               <button className="modal-close" type="button" aria-label="Close" onClick={() => setShowCreate(false)}>
                 <Icon name="x" className="ic-18" />
               </button>
@@ -428,8 +409,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
                 <button type="submit" className="btn btn-solid btn-sm" disabled={creating}>{creating ? 'Creating…' : 'Create project'}</button>
               </div>
             </form>
-          </div>
-        </div>
+        </Modal>
       )}
 
       {pickingFolder && (
@@ -460,10 +440,9 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
       )}
 
       {delFor && (
-        <div className="modal-overlay" onClick={() => setDelFor(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <Modal labelledBy="del-modal-title" onClose={() => setDelFor(null)}>
             <div className="modal-header">
-              <h2 className="modal-title">Delete project permanently</h2>
+              <h2 className="modal-title" id="del-modal-title">Delete project permanently</h2>
               <button className="modal-close" type="button" aria-label="Close" onClick={() => setDelFor(null)}>
                 <Icon name="x" className="ic-18" />
               </button>
@@ -477,7 +456,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
                 <label className="form-label" htmlFor="del-confirm">
                   Type <strong>{delFor.title}</strong> to confirm
                 </label>
-                <input id="del-confirm" className="input" value={delText} autoFocus
+                <input id="del-confirm" className="input" value={delText} data-autofocus
                   onChange={(e) => setDelText(e.target.value)} placeholder={delFor.title} />
               </div>
             </div>
@@ -490,27 +469,9 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
                 onClick={confirmDelete}
               >Delete permanently</button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </section>
-  )
-}
-
-function MenuItem({ children, onClick, danger }: { children: ReactNode; onClick: () => void; danger?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={onClick}
-      style={{
-        textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer',
-        padding: 'var(--space-2) var(--space-3)', borderRadius: 'var(--radius-md)',
-        fontSize: 'var(--text-sm)', color: danger ? 'var(--status-danger-fg)' : 'var(--text-primary)',
-      }}
-      onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-muted)')}
-      onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
-    >{children}</button>
   )
 }
 
@@ -543,10 +504,9 @@ function EditModal({
     }
   }
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <Modal labelledBy="ep-modal-title" onClose={onClose}>
         <div className="modal-header">
-          <h2 className="modal-title">Edit project</h2>
+          <h2 className="modal-title" id="ep-modal-title">Edit project</h2>
           <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
             <Icon name="x" className="ic-18" />
           </button>
@@ -555,7 +515,7 @@ function EditModal({
           <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
             <div className="form-field">
               <label className="form-label" htmlFor="ep-title">Title</label>
-              <input id="ep-title" className="input" required maxLength={200} autoFocus
+              <input id="ep-title" className="input" required maxLength={200} data-autofocus
                 value={title} onChange={(e) => setTitle(e.target.value)} />
             </div>
             <div className="form-field">
@@ -600,8 +560,7 @@ function EditModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   )
 }
 
@@ -623,10 +582,9 @@ function MoveModal({
     else onMove(selected === UNCATEGORIZED ? null : selected)
   }
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <Modal labelledBy="mv-modal-title" onClose={onClose}>
         <div className="modal-header">
-          <h2 className="modal-title">Move “{project.title}”</h2>
+          <h2 className="modal-title" id="mv-modal-title">Move “{project.title}”</h2>
           <button className="modal-close" type="button" aria-label="Close" onClick={onClose}>
             <Icon name="x" className="ic-18" />
           </button>
@@ -652,7 +610,6 @@ function MoveModal({
             <button type="submit" className="btn btn-solid btn-sm">Move</button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   )
 }
