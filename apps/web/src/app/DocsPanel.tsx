@@ -3,6 +3,7 @@ import {
   useMemo, useRef, useState, type ReactNode,
 } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
+import { useView } from './useView'
 import { leaveRef } from './leave'
 import {
   useEditor, useEditorState, EditorContent, ReactNodeViewRenderer, ReactRenderer,
@@ -727,8 +728,6 @@ function DocTreeRow({
 
 function DocList({ projectId, onSelect, onCreated, onNew, onClose, docType, onRemoved }: DocListProps) {
   const [docs, setDocs] = useState<DocSummary[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')      // debounced copy of `search`
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
@@ -741,15 +740,11 @@ function DocList({ projectId, onSelect, onCreated, onNew, onClose, docType, onRe
     return () => clearTimeout(t)
   }, [search])
 
-  const reload = useCallback(() => {
-    setError(null)
-    api.docs.list(projectId, { ...(docType ? { doc_type: docType } : {}), q: query })
-      .then(setDocs)
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoading(false))
-  }, [projectId, docType, query])
-
-  useEffect(() => { setLoading(true); reload() }, [reload])
+  const { loading, error, reload } = useView(
+    `docs:${projectId}:${docType ?? ''}:${query}`,
+    () => api.docs.list(projectId, { ...(docType ? { doc_type: docType } : {}), q: query }),
+    setDocs,
+  )
 
   const searching = query.trim().length > 0
   // #138: an indented, collapsible tree replaces the flat list — but only when
@@ -780,7 +775,7 @@ function DocList({ projectId, onSelect, onCreated, onNew, onClose, docType, onRe
       onChange={e => setSearch(e.target.value)} />
   )
 
-  if (error) return <p className="dp-state dp-error">{error}</p>
+  if (error) return <p className="dp-state dp-error">{error.message}</p>
 
   return (
     <div>

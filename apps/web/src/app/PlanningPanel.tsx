@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
+import { useView } from './useView'
 import { Modal } from './Modal'
 import { reducedMotion } from './leave'
 import {
@@ -222,6 +223,32 @@ function useStatusManager(opts: {
   return { button, modal }
 }
 
+async function fetchPlanning(projectId: string) {
+  const statuses = (entityType: string) => api.statusOptions.list(projectId, entityType).catch(() => [])
+  const [
+    project, phases, stages, tasks, milestones, decisions, risks, blockers, comments, links, connections, docs,
+    taskStatuses, phaseStatuses, riskStatuses, milestoneStatuses, decisionStatuses,
+  ] = await Promise.all([
+    api.projects.get(projectId),
+    api.phases.list(projectId),
+    api.stages.list(projectId),
+    api.tasks.list(projectId),
+    api.milestones.list(projectId),
+    api.decisions.list(projectId),
+    api.risks.list(projectId),
+    api.blockers.list(projectId),
+    api.comments.list(projectId),
+    api.links.list(projectId),
+    api.connections.list(projectId),
+    api.docs.list(projectId),
+    statuses('task'), statuses('phase'), statuses('risk'), statuses('milestone'), statuses('decision'),
+  ])
+  return {
+    project, phases, stages, tasks, milestones, decisions, risks, blockers, comments, links, connections, docs,
+    taskStatuses, phaseStatuses, riskStatuses, milestoneStatuses, decisionStatuses,
+  }
+}
+
 export default function PlanningPanel({
   projectId,
   initialTab = 'phases',
@@ -249,9 +276,14 @@ export default function PlanningPanel({
   onTabChange?: (tab: TabKey) => void
 }) {
   const [project, setProject] = useState<Project | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<TabKey>(initialTab)
+  const { loading, error, reload } = useView(`planning:${projectId}`, () => fetchPlanning(projectId), d => {
+    setProject(d.project); setPhases(d.phases); setStages(d.stages); setTasks(d.tasks)
+    setMilestones(d.milestones); setDecisions(d.decisions); setRisks(d.risks); setBlockers(d.blockers)
+    setComments(d.comments); setLinks(d.links); setConnections(d.connections); setDocs(d.docs)
+    setTaskStatuses(d.taskStatuses); setPhaseStatuses(d.phaseStatuses); setRiskStatuses(d.riskStatuses)
+    setMilestoneStatuses(d.milestoneStatuses); setDecisionStatuses(d.decisionStatuses)
+  })
   // The panel stays mounted across navigations, so a notification arriving while
   // Planning is already open has to move the tab, not just seed it once.
   useEffect(() => { setTab(initialTab) }, [initialTab])
@@ -309,11 +341,6 @@ export default function PlanningPanel({
   const [linkForm, setLinkForm] = useState({ url: '', title: '' })
 
   useEffect(() => {
-    load()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [projectId])
-
-  useEffect(() => {
     setTab(initialTab)
     setShowCreate(false)
     setCreateError(null)
@@ -330,44 +357,6 @@ export default function PlanningPanel({
     )
     return () => { live = false }
   }, [me, project])
-
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      const proj = await api.projects.get(projectId)
-      setProject(proj)
-      await loadEntities(proj.id)
-    } catch {
-      setError('Could not load planning data.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  async function loadEntities(projectId: string) {
-    const [ph, stg, tk, mil, dec, rsk, blk, cmt, lnk, con, dcs, sto, phSto, rkSto, mlSto, dcSto] = await Promise.all([
-      api.phases.list(projectId),
-      api.stages.list(projectId),
-      api.tasks.list(projectId),
-      api.milestones.list(projectId),
-      api.decisions.list(projectId),
-      api.risks.list(projectId),
-      api.blockers.list(projectId),
-      api.comments.list(projectId),
-      api.links.list(projectId),
-      api.connections.list(projectId),
-      api.docs.list(projectId),
-      api.statusOptions.list(projectId).catch(() => []),
-      api.statusOptions.list(projectId, 'phase').catch(() => []),
-      api.statusOptions.list(projectId, 'risk').catch(() => []),
-      api.statusOptions.list(projectId, 'milestone').catch(() => []),
-      api.statusOptions.list(projectId, 'decision').catch(() => []),
-    ])
-    setPhases(ph); setStages(stg); setTasks(tk); setMilestones(mil); setDecisions(dec)
-    setRisks(rsk); setBlockers(blk); setComments(cmt); setLinks(lnk); setConnections(con); setDocs(dcs); setTaskStatuses(sto)
-    setPhaseStatuses(phSto); setRiskStatuses(rkSto); setMilestoneStatuses(mlSto); setDecisionStatuses(dcSto)
-  }
 
   // #106: a clip from the extension prefills the create form for its type and
   // opens it, so the human lands on a filled form rather than an empty tab.
@@ -460,8 +449,8 @@ export default function PlanningPanel({
   if (loading) return <PanelSkeleton label="Loading…" />
   if (error) return (
     <div className="pp-state">
-      <p style={{ color: 'var(--status-danger-fg)', margin: 0 }}>{error}</p>
-      <button className="btn btn-outline btn-sm" onClick={load}>Retry</button>
+      <p style={{ color: 'var(--status-danger-fg)', margin: 0 }}>Could not load planning data.</p>
+      <button className="btn btn-outline btn-sm" onClick={() => void reload()}>Retry</button>
     </div>
   )
   if (!project) return null

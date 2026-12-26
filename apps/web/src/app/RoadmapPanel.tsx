@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
+import { useView } from './useView'
 import { api, type ProjectRoadmap, type RoadmapPhase as RoadmapPhaseT, type RoadmapTaskRollup } from '../api/client'
 import { EmptyState } from './EmptyState'
 import { StatusBadge, toneFor } from './StatusBadge'
@@ -159,23 +160,10 @@ export default function RoadmapPanel({
   onOpenPlanning?: () => void
 }) {
   const [roadmap, setRoadmap] = useState<ProjectRoadmap | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const { loading, error, reload } = useView(`roadmap:${projectId}`, () => api.roadmap.get(projectId), setRoadmap)
 
-  const reload = () => {
-    api.roadmap.get(projectId).then(setRoadmap).catch((e: Error) => setError(e.message))
-  }
-
-  useEffect(() => {
-    setRoadmap(null)
-    setError(null)
-    api.roadmap
-      .get(projectId)
-      .then(setRoadmap)
-      .catch((e: Error) => setError(e.message))
-  }, [projectId])
-
-  if (error) return <p className="dp-state dp-error">{error}</p>
-  if (!roadmap) return <PanelSkeleton label="Loading roadmap…" />
+  if (error) return <p className="dp-state dp-error">{error.message}</p>
+  if (loading || !roadmap) return <PanelSkeleton label="Loading roadmap…" />
 
   const t = roadmap.totals
 

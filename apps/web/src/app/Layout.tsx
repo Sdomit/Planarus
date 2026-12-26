@@ -25,6 +25,8 @@ import TeamPanel from './TeamPanel'
 import AboutModal from './AboutModal'
 import AgentPromptsModal from './AgentPromptsModal'
 import NotificationsBell from './NotificationsBell'
+import { QuickNav } from './QuickNav'
+import { usePoll } from './usePoll'
 import { SidebarTodos } from './SidebarTodos'
 import { useAuthInfo } from './auth'
 import { Icon } from './Icon'
@@ -210,17 +212,9 @@ function initials(s: string): string {
 // down, not latency.
 function useApiHealth(): boolean | null {
   const [healthy, setHealthy] = useState<boolean | null>(null)
-  useEffect(() => {
-    let live = true
-    const ping = () =>
-      api.info.get().then(
-        () => { if (live) setHealthy(true) },
-        () => { if (live) setHealthy(false) },
-      )
-    void ping()
-    const timer = setInterval(() => void ping(), 60_000)
-    return () => { live = false; clearInterval(timer) }
-  }, [])
+  const ping = () => { api.info.get().then(() => setHealthy(true), () => setHealthy(false)) }
+  useEffect(ping, [])
+  usePoll(ping, 60_000)
   return healthy
 }
 
@@ -233,25 +227,18 @@ function HealthDot({ healthy }: { healthy: boolean | null }) {
 
 function useMcpActivity(): McpActivity[] {
   const [activity, setActivity] = useState<McpActivity[]>([])
-  useEffect(() => {
-    // Older embedded clients and lightweight test doubles can predate the
-    // optional activity endpoint. The indicator is informational, so absence
-    // must degrade to idle rather than stop the whole shell from rendering.
-    const listActivity = api.mcpActivity?.list
-    if (!listActivity) return
-    let live = true
-    const refresh = () => listActivity().then(
-      rows => { if (live) setActivity(rows) },
-      () => { if (live) setActivity([]) },
-    )
-    void refresh()
-    const timer = setInterval(() => void refresh(), 10_000)
-    return () => { live = false; clearInterval(timer) }
-  }, [])
+  // Older embedded clients and lightweight test doubles can predate the
+  // optional activity endpoint. The indicator is informational, so absence
+  // must degrade to idle rather than stop the whole shell from rendering.
+  const refresh = () => { api.mcpActivity?.list?.().then(setActivity, () => setActivity([])) }
+  useEffect(refresh, [])
+  usePoll(refresh, 10_000)
   return activity
 }
 
-function McpActivityIndicator({ activity }: { activity: McpActivity[] }) {
+// Reads the poll itself: held in Layout, every tick re-rendered the open panel.
+function McpActivityIndicator() {
+  const activity = useMcpActivity()
   const current = activity[0]
   const agent = current?.actor_ref.replace(/^mcp:/, '') || 'agent'
   const active = Boolean(current)
@@ -358,7 +345,6 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   // One poller for the whole shell: the sidebar and the account menu are making
   // the same claim, and two intervals would let them disagree.
   const apiHealthy = useApiHealth()
-  const mcpActivity = useMcpActivity()
   const [internalMainView, setInternalMainView] = useState<MainView>(
     () => routed?.view ?? initialView ?? loadNav().view ?? 'dashboard',
   )
@@ -399,8 +385,6 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   const [agentPromptsFor, setAgentPromptsFor] = useState<Project | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [mobileNavMode, setMobileNavMode] = useState(isMobileViewport)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [searchOpen, setSearchOpen] = useState(false)
   const [planningTab, setPlanningTab] = useState<PlanningTabKey>('phases')
   // #95: which row Planning should scroll to and mark, when we got there from a
   // notification about one specific item.
@@ -414,7 +398,6 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   const [projects, setProjects] = useState<Project[] | null>(null)
   const menuBtnRef = useRef<HTMLButtonElement>(null)
   const sidebarRef = useRef<HTMLElement>(null)
-  const searchInputRef = useRef<HTMLInputElement>(null)
   const projMenuRef = useRef<HTMLDivElement>(null)
   const acctMenuRef = useRef<HTMLDivElement>(null)
 
@@ -461,18 +444,6 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   }, [mobileMenuOpen, mobileNavMode])
 
   useEffect(() => {
-    const handleShortcut = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        searchInputRef.current?.focus()
-        setSearchOpen(true)
-      }
-    }
-    document.addEventListener('keydown', handleShortcut)
-    return () => document.removeEventListener('keydown', handleShortcut)
-  }, [])
-
-  useEffect(() => {
     if (!projMenuOpen) return
     // Refetch each open so newly created/renamed projects show; keep the cached list visible meanwhile.
     api.projects.list().then(setProjects).catch(() => setProjects(prev => prev ?? []))
@@ -490,7 +461,10 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
     // Routed mode skips this: ProjectRoute already re-resolved the slug into a
     // live project moments before Layout mounted, so this would be a redundant
     // fetch (and setProject(null) is a no-op there anyway — see setProject above).
-    if (!routed && project) api.projects.get(project.id).catch(() => setProject(null))
+    if (!routed && project) api.projects.get(project.id).catch((e: Error) => {
+      // Only when it is really gone: an API that is still starting must not lose the selection.
+      if (e.message.startsWith('404')) setProject(null)
+    })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -538,8 +512,6 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
       if (projectOverride) setInternalProject(projectOverride)
       setInternalMainView(view)
     }
-    setSearchQuery('')
-    setSearchOpen(false)
     if (mobileNavMode) menuBtnRef.current?.focus()
     closeMenu()
   }
@@ -590,28 +562,9 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   const agentic = project?.mode !== 'normal'
   const groups = useMemo(() => navGroups(Boolean(me), agentic), [me, agentic])
   const searchableItems = useMemo(
-    () => groups.flatMap(g => g.items.map(item => ({ ...item, group: g.group }))),
+    () => groups.flatMap(g => g.items.map(item => ({ ...item, group: g.group, sub: TITLES[item.view].sub }))),
     [groups],
   )
-  const searchResults = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase()
-    if (!query) return []
-    return searchableItems.filter(item =>
-      `${item.label} ${item.group} ${TITLES[item.view].sub}`.toLowerCase().includes(query),
-    ).slice(0, 6)
-  }, [searchQuery, searchableItems])
-
-  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') {
-      setSearchQuery('')
-      setSearchOpen(false)
-      event.currentTarget.blur()
-    } else if (event.key === 'Enter' && searchResults[0]) {
-      event.preventDefault()
-      navigate(searchResults[0].view)
-    }
-  }
-
   return (
     <div className="ab-app">
       {mobileMenuOpen && (
@@ -633,7 +586,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
               <div className="ab-brand-name">Planarus</div>
             </div>
             <BrandEnv team={!!me} healthy={apiHealthy} />
-            {agentic && <McpActivityIndicator activity={mcpActivity} />}
+            {agentic && <McpActivityIndicator />}
           </div>
         </div>
 
@@ -819,41 +772,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
             <div className="ab-tb-sub">{sub}</div>
           </div>
           <div className="ab-tb-spacer" />
-          <div className="ab-search-wrap">
-            <label className="ab-search">
-              <Icon name="search" className="ic-14" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchQuery}
-                placeholder="Go to a view…"
-                aria-label="Quick navigation"
-                aria-expanded={searchOpen && Boolean(searchQuery.trim())}
-                aria-controls="ab-search-results"
-                autoComplete="off"
-                onFocus={() => setSearchOpen(true)}
-                onBlur={event => {
-                  const wrap = event.currentTarget.closest('.ab-search-wrap')
-                  if (!wrap?.contains(event.relatedTarget as Node | null)) setSearchOpen(false)
-                }}
-                onChange={event => { setSearchQuery(event.target.value); setSearchOpen(true) }}
-                onKeyDown={handleSearchKeyDown}
-              />
-              <kbd>{typeof navigator !== 'undefined' && /Mac/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'}</kbd>
-            </label>
-            {searchOpen && searchQuery.trim() && (
-              <div className="ab-search-results" ref={leaveRef} id="ab-search-results" aria-label="Quick navigation results">
-                {searchResults.length === 0 ? (
-                  <div className="ab-search-empty">No matching view</div>
-                ) : searchResults.map(result => (
-                  <button key={result.view} type="button" onClick={() => navigate(result.view)}>
-                    <span>{result.label}</span>
-                    <small>{result.group}</small>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <QuickNav items={searchableItems} current={mainView} onNavigate={view => navigate(view)} />
           <NotificationsBell projectId={project?.id ?? null} onOpenItem={item => void openNotification(item)} />
           <button className="ab-iconbtn" type="button" onClick={toggleTheme} aria-label="Toggle theme">
             <Icon name={isDark ? 'sun' : 'moon'} className="ic-18" />

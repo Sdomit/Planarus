@@ -1,3 +1,4 @@
+import { noteWrite } from './writes'
 const BASE = '/api/v1'
 export type ProjectMode = 'normal' | 'agentic'
 
@@ -1051,7 +1052,35 @@ export interface AppInfo {
   lan_ip: string | null
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+// Reads already on the wire, so callers that ask for the same thing at the same
+// time share one response. A write empties it: later reads must not see older data.
+const inFlight = new Map<string, Promise<unknown>>()
+
+function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (init?.method && init.method !== 'GET') return write<T>(path, init)
+  if (init) return send<T>(path, init)
+  const shared = inFlight.get(path)
+  if (shared) return shared as Promise<T>
+  const sent = send<T>(path).finally(() => {
+    if (inFlight.get(path) === sent) inFlight.delete(path)
+  })
+  inFlight.set(path, sent)
+  return sent
+}
+
+async function write<T>(path: string, init: RequestInit): Promise<T> {
+  // A presence heartbeat is a POST every 10s that changes nothing a view shows.
+  if (path.includes('/presence')) return send<T>(path, init)
+  const changed = () => { inFlight.clear(); noteWrite() }
+  changed()
+  try {
+    return await send<T>(path, init)
+  } finally {
+    changed()
+  }
+}
+
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   // init is spread FIRST so the headers merge below always wins — a caller-supplied
   // headers object (e.g. controlRequest's token) must add to, not replace, the
   // Content-Type. The old order dropped Content-Type on every body-carrying

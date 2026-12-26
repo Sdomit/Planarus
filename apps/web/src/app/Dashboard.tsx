@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState, type FormEvent, type MouseEvent } from 'react'
+import { useState, type FormEvent, type MouseEvent } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
+import { useView } from './useView'
 import { api, Project, Workspace, Task, Risk, type ProjectMode } from '../api/client'
 import FolderPicker from './FolderPicker'
 import { StatusBadge } from './StatusBadge'
@@ -41,12 +42,34 @@ interface DashboardProps {
   onOpenAgentPrompts?: (project: Project) => void
 }
 
+async function fetchDashboard(showArchived: boolean) {
+  const workspace = (await api.workspaces.list())[0] ?? null
+  if (!workspace) return { workspace, aggs: [] as ProjAgg[], pending: 0 }
+  // #154 review: the list is capped server-side, so its length under-counts
+  // once a project passes the cap. X-Total-Count is the real number.
+  const [projects, approvals] = await Promise.all([
+    api.projects.list(workspace.id, showArchived),
+    api.approvals.listPaged(undefined, 'pending').catch(() => ({ total: 0 })),
+  ])
+  const aggs: ProjAgg[] = await Promise.all(
+    projects.map(async (project) => {
+      const [tasks, risks] = await Promise.all([
+        api.tasks.list(project.id).catch(() => [] as Task[]),
+        api.risks.list(project.id).catch(() => [] as Risk[]),
+      ])
+      const total = tasks.length
+      const done = tasks.filter((t) => t.status === 'done').length
+      return { project, tasks, risks, done, total, pct: total ? Math.round((done / total) * 100) : 0 }
+    }),
+  )
+  return { workspace, aggs, pending: approvals.total }
+}
+
 export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: DashboardProps) {
   const [workspace, setWorkspace] = useState<Workspace | null>(null)
   const [aggs, setAggs] = useState<ProjAgg[]>([])
   const [pending, setPending] = useState(0)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [showCreate, setShowCreate] = useState(false)
   const [creating, setCreating] = useState(false)
   const [form, setForm] = useState({ title: '', slug: '', status: 'idea', summary: '', folder: '', mode: 'normal' as ProjectMode })
@@ -61,43 +84,19 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
   const [delFor, setDelFor] = useState<Project | null>(null)
   const [delText, setDelText] = useState('')
 
-  const loadData = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const workspaces = await api.workspaces.list()
-      const ws = workspaces[0] ?? null
-      setWorkspace(ws)
-      if (ws) {
-        const projs = await api.projects.list(ws.id, showArchived)
-        const data = await Promise.all(
-          projs.map(async (project) => {
-            const [tasks, risks] = await Promise.all([
-              api.tasks.list(project.id).catch(() => [] as Task[]),
-              api.risks.list(project.id).catch(() => [] as Risk[]),
-            ])
-            const total = tasks.length
-            const done = tasks.filter((t) => t.status === 'done').length
-            return { project, tasks, risks, done, total, pct: total ? Math.round((done / total) * 100) : 0 }
-          }),
-        )
-        setAggs(data)
-        setCats(listCategories())
-        // #154 review: the list is capped server-side, so its length under-counts
-        // once a project passes the cap. X-Total-Count is the real number.
-        const pend = await api.approvals
-          .listPaged(undefined, 'pending')
-          .catch(() => ({ items: [], total: 0, hasMore: false }))
-        setPending(pend.total)
-      }
-    } catch {
-      setError('Could not reach the API. Make sure the backend is running on port 8000.')
-    } finally {
-      setLoading(false)
-    }
-  }, [showArchived])
-
-  useEffect(() => { void loadData() }, [loadData])
+  const { loading, error: loadError, reload } = useView(
+    `dashboard:${showArchived}`,
+    () => fetchDashboard(showArchived),
+    (d) => {
+      setWorkspace(d.workspace)
+      setAggs(d.aggs)
+      setPending(d.pending)
+      setCats(listCategories())
+    },
+  )
+  const loadData = () => { setActionError(null); return reload() }
+  const error = actionError
+    ?? (loadError ? 'Could not reach the API. Make sure the backend is running on port 8000.' : null)
 
   async function initWorkspace() {
     try {
@@ -105,7 +104,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
       setWorkspace(ws)
       loadData()
     } catch (e) {
-      setError(String(e))
+      setActionError(String(e))
     }
   }
 
@@ -128,7 +127,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
       await loadData()
       onOpenAgentPrompts?.(created)
     } catch (e) {
-      setError(String(e))
+      setActionError(String(e))
     } finally {
       setCreating(false)
     }
@@ -140,7 +139,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
       await fn()
       await loadData()
     } catch (e) {
-      setError(String(e))
+      setActionError(String(e))
     }
   }
 

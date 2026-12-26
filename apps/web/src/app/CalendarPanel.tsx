@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
+import { useView } from './useView'
 import { Modal } from './Modal'
 import { api, type CalendarConnection, type CalendarItem } from '../api/client'
 import {
@@ -65,8 +66,7 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
   const [view, setView] = useState<ViewMode>('month')
   const [anchor, setAnchor] = useState({ year: today.getFullYear(), month: today.getMonth(), day: today.getDate() })
   const [items, setItems] = useState<CalendarItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
   const [draft, setDraft] = useState<EventDraft | null>(null)
   const [dragItem, setDragItem] = useState<CalendarItem | null>(null)
   const [overKey, setOverKey] = useState<string | null>(null)
@@ -92,20 +92,12 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
     return { from: d, to: d }
   })()
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(null)
-    try {
-      const data = await api.calendar.get(projectId, { from: range.from, to: range.to })
-      setItems(data.items)
-    } catch {
-      setError('Could not load the calendar.')
-    } finally {
-      setLoading(false)
-    }
-     
-  }, [projectId, range.from, range.to])
-
-  useEffect(() => { void load() }, [load])
+  const { loading, error: loadError, reload } = useView(
+    `calendar:${projectId}:${range.from}:${range.to}`,
+    () => api.calendar.get(projectId, { from: range.from, to: range.to }),
+    data => { setItems(data.items); setActionError(null) },
+  )
+  const error = actionError ?? (loadError ? 'Could not load the calendar.' : null)
 
   // Source + cancelled filtering applied everywhere the items are consumed.
   const visible = useMemo(() => items.filter(it =>
@@ -171,7 +163,7 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
   }, [projectId, onOpenPlanning])
 
   const reschedule = useCallback(async (it: CalendarItem, day: string) => {
-    if (it.recurring) { setError('Recurring events are moved from the event dialog.'); return }
+    if (it.recurring) { setActionError('Recurring events are moved from the event dialog.'); return }
     try {
       if (it.source === 'milestone') await api.milestones.update(it.ref_id, { target_date: day })
       else if (it.source === 'task') await api.tasks.update(it.ref_id, { due_at: day })
@@ -179,11 +171,11 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
         const start = it.all_day ? day : joinIso(day, it.start_at.slice(11, 16), false)
         await api.calendarEvents.update(it.ref_id, { start_at: start })
       }
-      await load()
+      await reload()
     } catch {
-      setError('Could not move that item.')
+      setActionError('Could not move that item.')
     }
-  }, [load])
+  }, [reload])
 
   // Keyboard reschedule for a focused chip: ←/→ = ±1 day, ↑/↓ = ∓1 week.
   const nudge = useCallback((it: CalendarItem, deltaDays: number) => {
@@ -251,7 +243,7 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
 
       {draft && (
         <EventDialog projectId={projectId} draft={draft}
-          onClose={() => setDraft(null)} onSaved={() => { setDraft(null); void load() }} />
+          onClose={() => setDraft(null)} onSaved={() => { setDraft(null); void reload() }} />
       )}
       {showSync && <CalendarSyncDialog projectId={projectId} onClose={() => setShowSync(false)} />}
     </div>

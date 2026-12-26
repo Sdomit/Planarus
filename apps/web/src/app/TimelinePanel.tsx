@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
+import { useView } from './useView'
 import { api, type ProjectTimeline, type TimelineEvent } from '../api/client'
 import './timeline-panel.css'
 
@@ -62,7 +63,6 @@ type TimelineView = 'day' | 'entity'
 
 export default function TimelinePanel({ projectId }: { projectId: string }) {
   const [timeline, setTimeline] = useState<ProjectTimeline | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [view, setView] = useState<TimelineView>('day')
   const [openIds, setOpenIds] = useState<Set<string>>(new Set())
 
@@ -74,18 +74,11 @@ export default function TimelinePanel({ projectId }: { projectId: string }) {
       return next
     })
 
-  useEffect(() => {
-    setTimeline(null)
-    setError(null)
-    setOpenIds(new Set())
-    api.timeline
-      .get(projectId)
-      .then(setTimeline)
-      .catch((e: Error) => setError(e.message))
-  }, [projectId])
+  const { loading, error } = useView(`timeline:${projectId}`, () => api.timeline.get(projectId), setTimeline)
+  useEffect(() => { setOpenIds(new Set()) }, [projectId])
 
-  if (error) return <p className="dp-state dp-error">{error}</p>
-  if (!timeline) return <PanelSkeleton label="Loading timeline…" />
+  if (error) return <p className="dp-state dp-error">{error.message}</p>
+  if (loading || !timeline) return <PanelSkeleton label="Loading timeline…" />
   if (timeline.events.length === 0) {
     return (
       <div className="ab-empty">

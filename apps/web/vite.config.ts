@@ -1,5 +1,12 @@
+import http from 'node:http'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+
+// Overridable so a second checkout/worktree can point at its own API port.
+// `localhost` tries IPv6 first while uvicorn listens on IPv4, and Node gives each
+// attempt only 250ms, so a busy moment became a failed request.
+const apiTarget = (process.env.VITE_API_TARGET ?? 'http://localhost:8000')
+  .replace('//localhost', '//127.0.0.1')
 
 export default defineConfig({
   plugins: [react()],
@@ -24,11 +31,17 @@ export default defineConfig({
     // you to a dead address. Plain `pnpm dev` keeps the friendly fallback.
     strictPort: !!process.env.VITE_PORT,
     proxy: {
-      // Overridable so a second checkout/worktree can point at its own API port.
-      '/api': process.env.VITE_API_TARGET ?? 'http://localhost:8000',
+      // The proxy opens a connection per request by default, which cost about 70ms
+      // each and got refused in a burst. Idle sockets are dropped before uvicorn's
+      // own 5s keep-alive limit closes them.
+      '/api': {
+        target: apiTarget,
+        agent: apiTarget.startsWith('http:') ? new http.Agent({ keepAlive: true, timeout: 4000 }) : undefined,
+      },
     },
   },
   test: {
     environment: 'jsdom',
+    setupFiles: './src/test-setup.ts',
   },
 })

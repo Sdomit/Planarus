@@ -6,6 +6,7 @@ import {
   type ApprovalSummary,
 } from '../api/client'
 import { PanelSkeleton } from './PanelSkeleton'
+import { usePoll } from './usePoll'
 import { EmptyState } from './EmptyState'
 import { fmtTimestamp } from './format'
 import { Icon } from './Icon'
@@ -142,14 +143,11 @@ export default function ApprovalQueuePanel({
       .catch((e: Error) => setDetailError(e.message))
   }, [])
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      if (actingRef.current) return
-      loadList(true)
-      if (autoAccept && selected?.id) openDetail(selected.id)
-    }, autoAccept ? 5_000 : POLL_MS)
-    return () => clearInterval(timer)
-  }, [loadList, autoAccept, openDetail, selected?.id])
+  usePoll(() => {
+    if (actingRef.current) return
+    loadList(true)
+    if (autoAccept && selected?.id) openDetail(selected.id)
+  }, autoAccept ? 5_000 : POLL_MS)
 
   useEffect(() => {
     if (initialApprovalId) openDetail(initialApprovalId)

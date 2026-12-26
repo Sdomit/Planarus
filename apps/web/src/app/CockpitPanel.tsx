@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import {
   api, Project, Task, Risk, Milestone, Decision,
   type Blocker, type NotificationItem, type ProjectRoadmap, type TimelineEvent,
 } from '../api/client'
 import { PanelSkeleton } from './PanelSkeleton'
+import { useView } from './useView'
 import { StatusBadge } from './StatusBadge'
 import { Icon } from './Icon'
 import GitSnapshotPanel from './GitSnapshotPanel'
@@ -44,54 +45,41 @@ export default function CockpitPanel({
   const [pending, setPending] = useState(0)
   const [blockers, setBlockers] = useState<Blocker[]>([])
   const [feed, setFeed] = useState<NotificationItem[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const [proj, phases, tks, rks, mils, decs, approvals, rm, tl, blks, nf] = await Promise.all([
-        api.projects.get(projectId),
-        api.phases.list(projectId),
-        api.tasks.list(projectId),
-        api.risks.list(projectId),
-        api.milestones.list(projectId).catch(() => []),
-        api.decisions.list(projectId).catch(() => []),
-        agentic ? api.approvals.listPaged(projectId, 'pending').catch(() => ({ items: [], total: 0, hasMore: false })) : Promise.resolve({ items: [], total: 0, hasMore: false }),
-        api.roadmap.get(projectId).catch(() => null),
-        api.timeline.get(projectId, 6).catch(() => null),
-        api.blockers.list(projectId).catch(() => []),
-        // Normal projects do not surface agent-specific notification activity.
-        agentic ? api.notifications.feed(null).catch(() => null) : Promise.resolve(null),
-      ])
-      setProject(proj)
-      setPhaseCount(phases.length)
-      setTasks(tks)
-      setRisks(rks)
-      setMilestones(mils)
-      setDecisions(decs)
-      // #154 review: the page length under-counts past the server cap.
-      setPending(approvals.total)
-      setRoadmap(rm)
-      setEvents(tl?.events ?? [])
-      setBlockers(blks)
-      setFeed(nf?.items ?? [])
-    } catch {
-      setError('Could not load the cockpit. Make sure the backend is running on port 8000.')
-    } finally {
-      setLoading(false)
-    }
-  }, [projectId, agentic])
-
-  useEffect(() => { void load() }, [load])
+  const { loading, error, reload } = useView(`cockpit:${projectId}:${agentic}`, () => Promise.all([
+    api.projects.get(projectId),
+    api.phases.list(projectId),
+    api.tasks.list(projectId),
+    api.risks.list(projectId),
+    api.milestones.list(projectId).catch(() => []),
+    api.decisions.list(projectId).catch(() => []),
+    agentic ? api.approvals.listPaged(projectId, 'pending').catch(() => ({ items: [], total: 0, hasMore: false })) : Promise.resolve({ items: [], total: 0, hasMore: false }),
+    api.roadmap.get(projectId).catch(() => null),
+    api.timeline.get(projectId, 6).catch(() => null),
+    api.blockers.list(projectId).catch(() => []),
+    // Normal projects do not surface agent-specific notification activity.
+    agentic ? api.notifications.feed(null).catch(() => null) : Promise.resolve(null),
+  ]), ([proj, phases, tks, rks, mils, decs, approvals, rm, tl, blks, nf]) => {
+    setProject(proj)
+    setPhaseCount(phases.length)
+    setTasks(tks)
+    setRisks(rks)
+    setMilestones(mils)
+    setDecisions(decs)
+    // #154 review: the page length under-counts past the server cap.
+    setPending(approvals.total)
+    setRoadmap(rm)
+    setEvents(tl?.events ?? [])
+    setBlockers(blks)
+    setFeed(nf?.items ?? [])
+  })
 
   if (loading) return <PanelSkeleton label="Loading cockpit…" shape="cards" />
   if (error) {
     return (
       <div className="ab-state ab-state-error">
-        <p style={{ margin: 0 }}>{error}</p>
-        <button className="btn btn-outline btn-sm" type="button" onClick={load}>Retry</button>
+        <p style={{ margin: 0 }}>Could not load the cockpit. Make sure the backend is running on port 8000.</p>
+        <button className="btn btn-outline btn-sm" type="button" onClick={() => void reload()}>Retry</button>
       </div>
     )
   }
