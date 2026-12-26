@@ -49,6 +49,12 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .ck-att-detail { flex-shrink: 0; font-size: var(--text-xs); color: var(--text-secondary); }
+/* On a phone the detail goes under the title, lined up with it. */
+@media (max-width: 639px) {
+  .ck-att-row { flex-wrap: wrap; row-gap: 2px; }
+  .ck-att-title { flex-basis: calc(100% - 32px); }
+  .ck-att-detail { flex: 1 1 100%; padding-left: calc(7px + var(--space-2-5)); }
+}
 
 /* #95: a KPI tile that navigates. Button reset first — the tile's own look
    comes from .ab-kpi, which was built for a div. */

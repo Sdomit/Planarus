@@ -368,7 +368,8 @@ textarea.input { height: auto; padding: var(--space-2-5) var(--space-3); resize:
 .nav-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 
 /* Tabs */
-.tabs       { display: flex; border-bottom: 1px solid var(--border-subtle); gap: var(--space-1); }
+/* Scrolls when the tabs do not fit, instead of widening the page. */
+.tabs       { display: flex; border-bottom: 1px solid var(--border-subtle); gap: var(--space-1); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .tab {
   font-size: var(--text-sm); font-weight: var(--weight-medium);
   color: var(--text-secondary); padding: var(--space-2) var(--space-4);
@@ -380,7 +381,7 @@ textarea.input { height: auto; padding: var(--space-2-5) var(--space-3); resize:
    they are buttons, and Settings/Planning are navigable by Tab. */
 .tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-sm); }
 .tab::after {
-  content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
   height: 2px; background: var(--accent); border-radius: var(--radius-full) var(--radius-full) 0 0;
   transform: scaleX(0); transition: transform var(--duration-normal) var(--ease-spring);
 }

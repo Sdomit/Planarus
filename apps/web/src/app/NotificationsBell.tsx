@@ -172,18 +172,11 @@ export default function NotificationsBell({
             onClick={() => setOpen(false)}
           />
           <div
-            className="card ab-pop"
+            className="card ab-pop ab-notif-pop"
             ref={leaveRef}
             role="dialog"
             aria-label="Notifications"
             style={{
-              position: 'absolute',
-              right: 0,
-              top: 'calc(100% + 8px)',
-              width: 360,
-              maxWidth: '90vw',
-              maxHeight: 420,
-              overflowY: 'auto',
               zIndex: 31,
               padding: 'var(--space-4)',
               boxShadow: '0 8px 30px rgba(0,0,0,.25)',

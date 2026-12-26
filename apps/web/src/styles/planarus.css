@@ -173,7 +173,7 @@ html, body { height: 100%; margin: 0; }
   .ab-content-inner.has-ctx { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: var(--space-7); align-items: start; }
   @media (max-width: 1180px) { .ab-content-inner.has-ctx { grid-template-columns: minmax(0,1fr); } .ab-aside { display: none; } }
 
-  .ab-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
+  .ab-section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-5); }
   .ab-eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-accent); margin-bottom: var(--space-1); }
 
   /* ── STATUS BADGES ─────────────────────────── */
@@ -194,7 +194,7 @@ html, body { height: 100%; margin: 0; }
   .sbadge--critical .sdot { background: #fff; }
 
   /* ── KPI STATS ─────────────────────────────── */
-  .ab-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-6); }
+  .ab-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
   .ab-kpi { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; }
   .ab-kpi-label { font-size: var(--text-xs); color: var(--text-tertiary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; line-height: 1.35; min-height: 2.7em; }
   .ab-kpi-val { font-size: var(--text-3xl); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); margin-top: var(--space-2); line-height: 1; }
@@ -367,6 +367,7 @@ html, body { height: 100%; margin: 0; }
   .ab-note-del:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .ab-notecard[data-color] .ab-note-del { color: var(--text-primary); opacity: 0; }
   .ab-notecard[data-color]:hover .ab-note-del, .ab-notecard[data-color]:focus-within .ab-note-del { opacity: 0.75; }
+  @media (hover: none) { .ab-notecard[data-color] .ab-note-del { opacity: 0.75; } }
 
   /* Palette row: hidden until the card is hovered/focused, always shown where
      there's no hover (touch), so the swatches are never unreachable. */

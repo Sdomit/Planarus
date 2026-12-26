@@ -139,8 +139,11 @@ function navGroups(teamMode: boolean, agentic: boolean) {
   })).filter(g => g.items.length > 0)
 }
 
+/** Where the sidebar becomes a drawer. Keep in step with layout.css. */
+const DRAWER_QUERY = '(max-width: 899px)'
+
 function isMobileViewport(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches
+  return typeof window.matchMedia === 'function' && window.matchMedia(DRAWER_QUERY).matches
 }
 
 const TITLES: Record<MainView, { title: string; sub: string }> = {
@@ -429,8 +432,11 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
 
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return
-    const query = window.matchMedia('(max-width: 639px)')
-    const update = () => setMobileNavMode(query.matches)
+    const query = window.matchMedia(DRAWER_QUERY)
+    const update = () => {
+      setMobileNavMode(query.matches)
+      if (!query.matches) setMobileMenuOpen(false)
+    }
     update()
     query.addEventListener?.('change', update)
     return () => query.removeEventListener?.('change', update)

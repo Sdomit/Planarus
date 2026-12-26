@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
 import { useView } from './useView'
 import { Modal } from './Modal'
@@ -287,6 +287,11 @@ export default function PlanningPanel({
   // The panel stays mounted across navigations, so a notification arriving while
   // Planning is already open has to move the tab, not just seed it once.
   useEffect(() => { setTab(initialTab) }, [initialTab])
+  // The tab row scrolls on a phone; a tab opened from elsewhere may start out of view.
+  const tabsRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    tabsRef.current?.querySelector('.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [tab])
   const changeTab = (next: TabKey) => { setTab(next); onTabChange?.(next) }
 
   // #95: click-through used to land on the Tasks tab generally — no scroll-to,
@@ -523,7 +528,7 @@ export default function PlanningPanel({
       </div>
 
       <div className="pp-tabs-bar">
-        <div className="tabs" role="tablist">
+        <div className="tabs" role="tablist" ref={tabsRef}>
           {TABS.map((t, index) => (
             <button
               key={t.key}

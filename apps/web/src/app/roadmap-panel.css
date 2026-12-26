@@ -1,6 +1,6 @@
 /* Roadmap Panel — timeline view over Forma / planarus primitives */
 
-.rm { display: grid; gap: var(--space-4); }
+.rm { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 
 /* StatusBadge tone → accent color, reused for rails, dots and stat markers. */
 .rm [data-tone="success"] { --rm-accent: var(--cs-500); }
@@ -104,6 +104,9 @@
 @media (max-width: 639px) {
   .rm-summary { gap: var(--space-4); padding: var(--space-4); }
   .rm-phase { padding: var(--space-4); }
+  .rm-phase-head { flex-wrap: wrap; }
+  .rm-phase-title-wrap { flex-basis: 200px; }
+  .rm-phase-title { white-space: normal; }
 }
 
 /* Phase 15.9: roadmap phase actions menu */

@@ -15,10 +15,10 @@
 
 .pp-body { display: flex; flex-direction: column; gap: var(--space-4); }
 
-.pp-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.pp-toolbar-group { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.pp-toolbar-finder { flex-wrap: wrap; }
-.pp-finder { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); flex: 1 1 440px; min-width: min(100%, 280px); flex-wrap: wrap; }
+.pp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.pp-toolbar-group { flex: 1 1 360px; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.pp-toolbar-group .select { flex: 1 1 110px; width: auto; max-width: 240px; }
+.pp-finder { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); flex: 3 1 440px; min-width: min(100%, 280px); flex-wrap: wrap; }
 .pp-finder-search { flex: 1 1 180px; min-width: 150px; }
 .pp-finder-related { flex: 1 1 220px; min-width: 170px; }
 .pp-finder-count { color: var(--text-tertiary); font-size: var(--text-xs); white-space: nowrap; }
@@ -178,7 +178,10 @@
 .pp-check-remove:hover { color: var(--status-danger-fg); }
 .pp-check-add { display: flex; gap: var(--space-2); align-items: center; }
 .pp-check-add .input { flex: 1; }
+/* A card too narrow for its phase and badges wraps instead of crushing the phase. */
+.pp-board-wrap .ab-task-foot { flex-wrap: wrap; }
 .pp-card-phase {
+  max-width: 100%;
   color: var(--text-secondary); font-size: var(--text-xs);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
@@ -204,8 +207,12 @@
 .pp-row-managed { display: flex; flex-direction: column; }
 .pp-row-managed[data-over] { box-shadow: inset 0 2px 0 var(--accent); }
 .pp-row-managed[data-dragging] { opacity: 0.5; }
-.pp-row-main-wrap { display: flex; align-items: center; gap: var(--space-2); }
-.pp-row-main-wrap .pp-row-main { flex: 1; min-width: 0; }
+/* The title keeps a readable width; status and actions drop to a second line
+   when the row is too narrow for everything. */
+.pp-row-main-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.pp-row-main-wrap .pp-row-main { flex: 1 1 240px; min-width: 0; flex-wrap: wrap; row-gap: var(--space-1); }
+.pp-row-main-wrap .pp-row-title { flex-basis: 160px; }
+.pp-row-main-wrap .pp-row-actions { margin-left: auto; }
 .pp-title-edit { flex: 1; min-width: 0; }
 
 .pp-inline-status { position: relative; display: inline-flex; }
@@ -224,18 +231,18 @@
 .pp-inline-status-item:hover, .pp-inline-status-item.active { background: var(--bg-muted); }
 
 .pp-row-actions { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
-/* Fingers need ~44px (WCAG 2.5.5 / iOS HIG); a mouse does not. Grow the hit
-   area only on coarse pointers so the desktop row stays compact. Padding, not
-   width/height, so the icons keep their size. */
-@media (pointer: coarse) {
-  .pp-row-act { min-width: 44px; min-height: 44px; }
-  .pp-row-actions { gap: var(--space-1); }
-}
 .pp-drag-handle { cursor: grab; color: var(--text-tertiary); padding: 0 2px; user-select: none; font-size: var(--text-sm); }
 .pp-row-act {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   min-width: 26px; height: 26px; padding: 0 6px; border: none; background: none; cursor: pointer;
   color: var(--text-secondary); border-radius: var(--radius-sm); font-size: var(--text-xs);
+}
+/* Fingers need ~44px (WCAG 2.5.5 / iOS HIG); a mouse does not. Grow the hit
+   area only on coarse pointers so the desktop row stays compact. Must follow
+   the base rule above, whose min-width would otherwise win. */
+@media (pointer: coarse) {
+  .pp-row-act { min-width: 44px; min-height: 44px; }
+  .pp-row-actions { gap: var(--space-1); }
 }
 .pp-row-act:hover { background: var(--bg-muted); color: var(--text-primary); }
 .pp-row-act-danger:hover { color: var(--status-danger-fg, var(--cd-500)); }
@@ -302,6 +309,13 @@
 .sm-icon:disabled { opacity: 0.4; cursor: default; }
 .sm-icon-danger:hover:not(:disabled) { color: var(--status-danger-fg); border-color: var(--status-danger-fg); }
 .sm-add { display: flex; align-items: center; gap: var(--space-2); border-top: 1px solid var(--border-subtle); padding-top: var(--space-3); }
+/* On a phone the name gets its own line; category and buttons go below it. */
+@media (max-width: 639px) {
+  .sm-row, .sm-add { flex-wrap: wrap; }
+  .sm-list { gap: var(--space-4); }
+  .sm-label { flex-basis: calc(100% - 60px); }
+  .sm-category { flex: 1 1 8.5rem; }
+}
 
 /* P16.3 — assignee/author chips + "assigned to me" filter */
 .pp-person { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; font-size: var(--text-xs); color: var(--text-secondary); }

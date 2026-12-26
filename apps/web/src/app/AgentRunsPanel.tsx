@@ -77,7 +77,7 @@ export default function AgentRunsPanel({ projectId }: { projectId: string }) {
     Object.entries(analytics.by_family).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '—'
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-4)' }}>
       <div className="ab-kpis" style={{ marginBottom: 0 }}>
         <Tile label="Total runs" value={String(analytics.total)} />
         <Tile
@@ -131,6 +131,7 @@ export default function AgentRunsPanel({ projectId }: { projectId: string }) {
               key={run.id}
               style={{
                 display: 'flex',
+                flexWrap: 'wrap',
                 gap: 10,
                 alignItems: 'center',
                 padding: '8px 4px',
@@ -139,7 +140,7 @@ export default function AgentRunsPanel({ projectId }: { projectId: string }) {
             >
               <span className="badge badge-neutral badge-sm">{run.agent_family}</span>
               {run.mode && <span className="badge badge-neutral badge-sm">{run.mode}</span>}
-              <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-sm)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ flex: '1 1 200px', minWidth: 0, fontSize: 'var(--text-sm)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {run.summary || run.agent_name || run.id}
               </span>
               <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', whiteSpace: 'nowrap' }} title={run.started_at}>

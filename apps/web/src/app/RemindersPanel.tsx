@@ -73,7 +73,7 @@ export default function RemindersPanel({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 'var(--space-4)' }}>
       <div className="card" style={{ padding: 'var(--space-5)' }}>
         <div style={{ fontWeight: 600, marginBottom: 4 }}>Email reminders</div>
         <p style={{ margin: '0 0 12px', fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
@@ -122,8 +122,8 @@ export default function RemindersPanel({ projectId }: { projectId: string }) {
         {rules.length > 0 && (
           <div style={{ marginTop: 12 }}>
             {rules.map((rule) => (
-              <div key={rule.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-subtle, rgba(128,128,128,.15))' }}>
-                <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-sm)' }}>{rule.to_email}</span>
+              <div key={rule.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-subtle, rgba(128,128,128,.15))' }}>
+                <span style={{ flex: '1 1 180px', minWidth: 0, overflowWrap: 'anywhere', fontSize: 'var(--text-sm)' }}>{rule.to_email}</span>
                 <span className="badge badge-neutral badge-sm">{rule.trigger_type.replace('_', ' ')}</span>
                 <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>{rule.threshold_hours}h</span>
                 <button type="button" className="btn btn-ghost btn-xs" onClick={() => toggle(rule)}>
@@ -144,9 +144,9 @@ export default function RemindersPanel({ projectId }: { projectId: string }) {
           <p style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)' }}>No emails sent yet.</p>
         ) : (
           log.map((entry) => (
-            <div key={entry.id} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-subtle, rgba(128,128,128,.15))' }}>
+            <div key={entry.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', padding: '6px 0', borderBottom: '1px solid var(--border-subtle, rgba(128,128,128,.15))' }}>
               <StatusBadge kind="emailstatus" value={entry.status} />
-              <span style={{ flex: 1, minWidth: 0, fontSize: 'var(--text-sm)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={entry.error ?? undefined}>
+              <span style={{ flex: '1 1 180px', minWidth: 0, fontSize: 'var(--text-sm)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={entry.error ?? undefined}>
                 {entry.subject} → {entry.to_email}
               </span>
               <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', whiteSpace: 'nowrap' }} title={entry.sent_at}>
