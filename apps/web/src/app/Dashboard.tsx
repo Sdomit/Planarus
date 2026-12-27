@@ -297,7 +297,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
                 style={archived ? { opacity: 0.72 } : undefined}
               >
                 <div className="ab-proj-top">
-                  <div className="ab-proj-mark" style={{ background: 'var(--accent-muted)', color: 'var(--text-accent)' }}>{initials(p.title)}</div>
+                  <div className="ab-proj-mark">{initials(p.title)}</div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="ab-proj-name">{nm.code}</div>
                     <div className="ab-proj-sub">{nm.rest || p.slug}</div>

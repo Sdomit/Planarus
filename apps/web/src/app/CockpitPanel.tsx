@@ -86,6 +86,8 @@ export default function CockpitPanel({
   if (!project) return <div className="ab-state"><p style={{ margin: 0 }}>Project not found.</p></div>
 
   const openTasks = tasks.filter((t) => !DONE_TASK.has(t.status)).length
+  const doneTasks = tasks.filter((t) => t.status === 'done').length
+  const pctDone = Math.round((doneTasks / tasks.length) * 100)
   const openRisks = risks.filter((r) => !CLOSED_RISK.has(r.status)).length
   const openMilestones = milestones.filter((m) => !DONE_MILESTONE.has(m.status)).length
 
@@ -110,21 +112,32 @@ export default function CockpitPanel({
 
   return (
     <section className="anim-fade-in-up" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      <div className="ab-section-head" style={{ marginBottom: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minWidth: 0 }}>
-          <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0, color: 'var(--text-primary)' }}>
-            {project.title}
-          </h2>
-          <StatusBadge kind="project" value={project.status} />
+      <div className="ck-hero">
+        <div className="ab-section-head" style={{ marginBottom: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minWidth: 0 }}>
+            <h2 className="ck-hero-title">
+              {project.title}
+            </h2>
+            <StatusBadge kind="project" value={project.status} />
+          </div>
+          <button className="btn btn-outline btn-sm" type="button" onClick={onOpenCanvas} title="Open this project's canvas">
+            <Icon name="palette" /> Canvas
+          </button>
         </div>
-        <button className="btn btn-outline btn-sm" type="button" onClick={onOpenCanvas} title="Open this project's canvas">
-          <Icon name="palette" /> Canvas
-        </button>
-      </div>
 
-      {project.summary && (
-        <p style={{ margin: 'calc(-1 * var(--space-3)) 0 0', maxWidth: '75ch', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>{project.summary}</p>
-      )}
+        {project.summary && (
+          <p className="ck-hero-summary">{project.summary}</p>
+        )}
+        {tasks.length > 0 && (
+          <div className="ck-hero-progress">
+            <span className="ab-meter" role="progressbar" aria-label="Tasks done"
+              aria-valuenow={pctDone} aria-valuemin={0} aria-valuemax={100}>
+              <span style={{ width: `${pctDone}%` }} />
+            </span>
+            <span className="ck-hero-count">{doneTasks} of {tasks.length} tasks done</span>
+          </div>
+        )}
+      </div>
 
       <div className="ab-kpis stagger" style={{ marginBottom: 0 }}>
         {kpis.map((k) => {

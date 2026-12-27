@@ -1,0 +1,111 @@
+/* ============================================================
+   AURA — surfaces for the light-aura / dark-aura pair.
+   The contrast-tested colour tokens live in forma/themes.css.
+   Depth is for cards, dialogs and primary buttons only: rows,
+   tables and board cards stay flat so dense views keep their edges.
+   ============================================================ */
+
+/* html is in the selector to outrank the :root sidebar block in layout.css,
+   which loads later. */
+html[data-theme="light-aura"] {
+  --ab-brand-cool: #5B54D6;
+  --ab-brand-cool-strong: #4A43BE;
+  --ab-brand-cool-rgb: 91, 84, 214;
+  --ab-brand-cool-on-dark: #EDEBFF;
+  --ab-brand-warm: #8B6CF0;
+  --ab-sidebar-start: #F3F3FC;
+  --ab-sidebar-end: #F3F3FC;
+  --ab-sidebar-border: #D9DAEE;
+  --ab-sidebar-panel: #FBFBFF;
+  --ab-sidebar-panel-hover: #E6E6F7;
+  --ab-sidebar-text-primary: #1D1A3D;
+  --ab-sidebar-text-secondary: #4B4870;
+  --ab-sidebar-text-muted: #64618A;
+  --aura-canvas: linear-gradient(160deg, #EFEFFB 0%, #E3E4F5 55%, #DCDDF2 100%);
+  --aura-raise: inset 0 1px 0 #FFFFFF, 0 1px 2px rgba(58, 52, 120, 0.06), 0 10px 24px rgba(58, 52, 120, 0.09);
+  --aura-raise-hover: inset 0 1px 0 #FFFFFF, 0 2px 4px rgba(58, 52, 120, 0.07), 0 18px 36px rgba(58, 52, 120, 0.15);
+  --aura-tile: linear-gradient(160deg, #FFFFFF, #E9E8FB);
+}
+html[data-theme="dark-aura"] {
+  --ab-brand-cool: #ACA6FF;
+  --ab-brand-cool-strong: #C3BEFF;
+  --ab-brand-cool-rgb: 172, 166, 255;
+  --ab-brand-cool-on-dark: #EDEBFF;
+  --ab-brand-warm: #8B6CF0;
+  --ab-sidebar-start: #1A1838;
+  --ab-sidebar-end: #1A1838;
+  --ab-sidebar-border: rgba(205, 202, 255, 0.12);
+  --ab-sidebar-panel: rgba(255, 255, 255, 0.05);
+  --ab-sidebar-panel-hover: rgba(255, 255, 255, 0.09);
+  --ab-sidebar-text-primary: #F3F2FF;
+  --ab-sidebar-text-secondary: #C8C5E4;
+  --ab-sidebar-text-muted: #9B97C2;
+  --aura-canvas: linear-gradient(160deg, #1F1C42 0%, #181633 60%, #15132D 100%);
+  --aura-raise: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(6, 4, 26, 0.32);
+  --aura-raise-hover: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 36px rgba(6, 4, 26, 0.45);
+  --aura-tile: linear-gradient(160deg, #48438A, #332F66);
+}
+
+/* Native checkboxes, radios and pickers follow the palette and the mode. */
+html[data-theme$="-aura"] { accent-color: var(--accent); }
+html[data-theme="dark-aura"] { color-scheme: dark; }
+[data-theme$="-aura"] .modal::backdrop { background: rgba(28, 24, 68, 0.5); }
+
+/* The canvas gradient sits on the frame, not the scroller, so it never repaints
+   while content scrolls. */
+[data-theme$="-aura"] .ab-main { background: var(--aura-canvas); }
+[data-theme$="-aura"] .ab-topbar { background: transparent; box-shadow: none; }
+
+/* ── Raised surfaces ─────────────────────────────────────── */
+[data-theme$="-aura"] .card,
+[data-theme$="-aura"] .ab-kpi,
+[data-theme$="-aura"] .ab-proj { box-shadow: var(--aura-raise); }
+[data-theme$="-aura"] .card-ghost { box-shadow: none; }
+[data-theme$="-aura"] .ab-proj.card-interactive:hover { box-shadow: var(--aura-raise-hover); }
+[data-theme$="-aura"] .ab-kpi::before,
+[data-theme$="-aura"] .ab-proj::before,
+[data-theme$="-aura"] .ab-brand::after { content: none; }
+[data-theme$="-aura"] .btn-solid:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 14px rgba(var(--ab-brand-cool-rgb), 0.26);
+}
+[data-theme="dark-aura"] .btn-solid:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 14px rgba(6, 4, 26, 0.35); }
+
+/* The surface is darker than the track here, so the pressed half looked sunken. */
+[data-theme="dark-aura"] .ab-seg button.active { background: var(--accent-muted); }
+
+/* Full pill instead of the inset stripe. */
+[data-theme$="-aura"] .ab-sidebar .sidebar-nav-item.active { box-shadow: none; }
+
+/* ── Dashboard tiles ─────────────────────────────────────── */
+[data-theme$="-aura"] .ab-proj-mark {
+  width: 48px; height: 48px; border-radius: var(--radius-xl);
+  background: var(--aura-tile); box-shadow: var(--aura-raise);
+}
+[data-theme$="-aura"] .ab-proj-top { align-items: center; }
+
+/* ── Cockpit hero ────────────────────────────────────────── */
+/* Deep indigo in both modes, so it carries its own text tokens. */
+[data-theme$="-aura"] .ck-hero {
+  --text-primary: #F6F5FF;
+  --text-secondary: #CFCBF0;
+  --border-default: rgba(214, 210, 255, 0.5);
+  --border-strong: rgba(214, 210, 255, 0.75);
+  --bg-subtle: rgba(255, 255, 255, 0.1);
+  --bg-muted: rgba(255, 255, 255, 0.16);
+  --accent: #B9B4FF;
+  display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(150deg, #3A3580 0%, #28245A 48%, #1F1B47 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 0 0 1px rgba(190, 184, 255, 0.14), 0 16px 32px rgba(31, 27, 71, 0.26);
+}
+[data-theme$="-aura"] .ck-hero-title { font-size: var(--text-xl); }
+[data-theme$="-aura"] .ck-hero-summary { margin: 0; }
+[data-theme$="-aura"] .ck-hero .sbadge {
+  background: rgba(255, 255, 255, 0.12); color: var(--text-primary); border-color: rgba(255, 255, 255, 0.2);
+}
+[data-theme$="-aura"] .ck-hero-progress { display: flex; align-items: center; gap: var(--space-4); }
+[data-theme$="-aura"] .ck-hero-progress .ab-meter { flex: 1; }
+[data-theme$="-aura"] .ck-hero-progress .ab-meter > span {
+  background: linear-gradient(90deg, #8F88FF, #C9C5FF);
+}

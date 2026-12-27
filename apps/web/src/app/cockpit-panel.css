@@ -1,5 +1,13 @@
 /* Cockpit Panel — Phase 15.11 widgets */
 
+/* Only aura draws the hero as a card (styles/aura.css). Elsewhere the wrapper
+   disappears and its children sit directly in the panel's column. */
+.ck-hero { display: contents; }
+.ck-hero-progress { display: none; }
+.ck-hero-title { margin: 0; font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.015em; color: var(--text-primary); }
+.ck-hero-summary { margin: calc(-1 * var(--space-3)) 0 0; max-width: 75ch; overflow-wrap: anywhere; color: var(--text-secondary); font-size: var(--text-sm); }
+.ck-hero-count { font-size: var(--text-sm); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
 .ck-grid {
   display: grid; gap: var(--space-4);
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));

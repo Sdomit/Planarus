@@ -8,8 +8,8 @@ import { join } from 'node:path'
  * #157 asked for a recount because the figures in #104 ("14 of 16 themes fail")
  * were wrong on the denominator: there were 19 blocks defining theme tokens, and
  * all 19 failed at least one pair. Sixteen unreachable palettes and the legacy
- * [data-theme="dark"] block were deleted rather than retuned; the two that ship
- * were fixed. This test is what keeps that true — a new theme, or a token nudged
+ * [data-theme="dark"] block were deleted rather than retuned; the two left (the
+ * cosmo pair) were fixed, and the aura pair was added under this test. This test is what keeps that true — a new theme, or a token nudged
  * for looks, fails here.
  */
 
@@ -147,10 +147,10 @@ function measure(theme: string, fgToken: string, bgToken: string) {
 }
 
 describe('theme contrast', () => {
-  it('ships exactly the two themes the UI can reach', () => {
-    // The toggle writes only these two and index.html normalises anything else,
-    // so a third block here would be unreachable dead CSS again.
-    expect(THEMES.sort()).toEqual(['dark-cosmo', 'light-cosmo'])
+  it('ships exactly the themes the UI can reach', () => {
+    // Layout writes only these and index.html normalises anything else, so any
+    // other block here would be unreachable dead CSS again.
+    expect(THEMES.sort()).toEqual(['dark-aura', 'dark-cosmo', 'light-aura', 'light-cosmo'])
   })
 
   it.each(THEMES)('%s meets WCAG AA on every pair', (theme) => {

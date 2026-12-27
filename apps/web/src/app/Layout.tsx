@@ -130,6 +130,8 @@ const NAV: { group: string; items: { view: MainView; label: string; icon: string
 // System lives in the account menu, not the sidebar nav — still reachable via Ctrl+K.
 const ACCOUNT_MENU = NAV.find(g => g.group === 'System')!.items
 
+const STYLES = [['cosmo', 'Cosmo'], ['aura', 'Aura']] as const
+
 const AGENTIC_VIEWS = new Set<MainView>(['context-pack', 'context-files', 'preview', 'approvals', 'agent-runs'])
 
 function navGroups(teamMode: boolean, agentic: boolean) {
@@ -411,15 +413,16 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   const acctMenuRef = useRef<HTMLDivElement>(null)
 
   const isDark = theme.startsWith('dark')
-  const toggleTheme = () => {
-    const next = isDark ? 'light-cosmo' : 'dark-cosmo'
+  const style = theme.endsWith('-aura') ? 'aura' : 'cosmo'
+  const applyTheme = (dark: boolean, look: string) => {
+    const next = `${dark ? 'dark' : 'light'}-${look}`
     document.documentElement.setAttribute('data-theme', next)
     // Persist, or the choice silently reverts on the next load. The inline
     // script in index.html reads this key before first paint.
     try {
       localStorage.setItem('planarus.theme', next)
     } catch {
-      /* private mode — the toggle still works for this session */
+      /* private mode — the choice still works for this session */
     }
     setTheme(next)
   }
@@ -736,6 +739,16 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
                     <span>{it.label}</span>
                   </button>
                 ))}
+                {/* Leaves the menu open, so the two can be compared. */}
+                <div className="ab-style-row" role="group" aria-label="Style">
+                  <span>Style</span>
+                  <span className="ab-seg">
+                    {STYLES.map(([key, label]) => (
+                      <button key={key} type="button" className={style === key ? 'active' : ''}
+                        aria-pressed={style === key} onClick={() => applyTheme(isDark, key)}>{label}</button>
+                    ))}
+                  </span>
+                </div>
                 {/* A modal, not a view: About has no project scope and nothing
                     to restore on reload, so it stays out of the nav state. */}
                 <button
@@ -786,7 +799,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
           <div className="ab-tb-spacer" />
           <QuickNav items={searchableItems} current={mainView} onNavigate={view => navigate(view)} />
           <NotificationsBell projectId={project?.id ?? null} onOpenItem={item => void openNotification(item)} />
-          <button className="ab-iconbtn" type="button" onClick={toggleTheme} aria-label="Toggle theme">
+          <button className="ab-iconbtn" type="button" onClick={() => applyTheme(!isDark, style)} aria-label="Toggle theme">
             <Icon name={isDark ? 'sun' : 'moon'} className="ic-18" />
           </button>
         </header>

@@ -8,9 +8,10 @@ import './styles/forma/components.css'
 import './styles/forma/animations.css'
 import './styles/planarus.css'
 import './styles/index.css'
+import './styles/aura.css'
 import App from './App'
 
-// Default theme (the topbar toggles light-cosmo <-> dark-cosmo at runtime).
+// Default theme (Layout switches mode and style at runtime).
 if (!document.documentElement.getAttribute('data-theme')) {
   document.documentElement.setAttribute('data-theme', 'light-cosmo')
 }

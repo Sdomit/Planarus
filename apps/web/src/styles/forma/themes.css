@@ -1,8 +1,9 @@
 /* ============================================================
    FORMA — Themes
-   Two themes: light-cosmo and dark-cosmo. Usage: set
-   data-theme="light-cosmo" or "dark-cosmo" (index.html resolves
-   it before first paint; Layout's toggle is the only writer).
+   Two styles, cosmo and aura, each in light and dark. Usage: set
+   data-theme="<light|dark>-<cosmo|aura>" (index.html resolves it
+   before first paint; Layout is the only other writer).
+   Aura's sidebar tokens and surfaces are in ../aura.css.
 
    Sixteen further palettes — amber, blue, green, violet, teal,
    terracotta, crimson, slate in light and dark — were deleted in
@@ -106,4 +107,53 @@
   --status-danger-fg:#FF9DCB;  --status-danger-bg:rgba(244,114,182,0.13); --status-danger-border:rgba(244,114,182,0.28);
   --status-warning-fg:#FDE68A; --status-warning-bg:rgba(245,158,11,0.13); --status-warning-border:rgba(245,158,11,0.25);
   --status-info-fg:#9CDBFF;    --status-info-bg:rgba(94,195,255,0.13); --status-info-border:rgba(94,195,255,0.24);
+}
+
+/* ── LIGHT AURA ─────────────────────────────────────────── */
+[data-theme="light-aura"] {
+  --bg-canvas:   #E6E7F6; --bg-surface:  #FAFAFF;
+  --bg-subtle:   #F1F1FB; --bg-muted:    #E0E0F3;
+  --bg-inverse:  #221E4C;
+  --text-primary:#1D1A3D; --text-secondary:#433F68;
+  --text-tertiary:#5D5984; --text-inverse:#FFFFFF;
+  --text-accent: #4A43BE;
+  --border-subtle:#DDDDF0; --border-default:#7A779F;
+  --border-strong:#625E8C; --border-accent:#8B84F0;
+  --accent:#5B54D6;       --accent-hover:#4A43BE;
+  --accent-active:#3B359E; --accent-subtle:#ECEBFC;
+  --accent-muted:#DEDCFA;
+  --status-success-fg:#046C4E; --status-success-bg:#E3F6EE; --status-success-border:#C2EAD9;
+  --status-danger-fg:#B91C5C;  --status-danger-bg:#FDEBF3; --status-danger-border:#F9CFE0;
+  --status-warning-fg:#8A5204; --status-warning-bg:#FDF3DC; --status-warning-border:#F6E2B0;
+  --status-info-fg:#4A43BE;    --status-info-bg:#ECEBFC; --status-info-border:#D3D0F7;
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px; --radius-2xl: 26px;
+  --shadow-xs:  0 1px 2px rgba(58,52,120,0.06);
+  --shadow-sm:  0 1px 3px rgba(58,52,120,0.09), 0 1px 2px rgba(58,52,120,0.05);
+  --shadow-md:  0 6px 14px rgba(58,52,120,0.11), 0 2px 4px rgba(58,52,120,0.05);
+  --shadow-lg:  0 14px 32px rgba(58,52,120,0.16), 0 4px 8px rgba(58,52,120,0.06);
+  --shadow-xl:  0 28px 56px rgba(58,52,120,0.22), 0 8px 16px rgba(58,52,120,0.08);
+}
+
+/* ── DARK AURA ──────────────────────────────────────────── */
+[data-theme="dark-aura"] {
+  --bg-canvas:   #181633; --bg-surface:  #26234C;
+  --bg-subtle:   #2D2A58; --bg-muted:    #39356B;
+  --bg-inverse:  #F1F0FC;
+  --text-primary:#F3F2FF; --text-secondary:#C8C5E4;
+  --text-tertiary:#A29ECB; --text-inverse:#1D1A3D;
+  --text-accent: #BBB6FF;
+  --border-subtle:rgba(205,202,255,0.12);
+  --border-default:rgba(205,202,255,0.50);
+  --border-strong:rgba(205,202,255,0.70);
+  --border-accent:#ACA6FF;
+  /* Light accent, so its labels are dark, as in dark-cosmo. */
+  --text-on-accent:#1A1738;
+  --accent:#ACA6FF;       --accent-hover:#C3BEFF;
+  --accent-active:#8F88FF; --accent-subtle:rgba(172,166,255,0.14);
+  --accent-muted:rgba(172,166,255,0.26);
+  --status-success-fg:#7FE8C0; --status-success-bg:rgba(16,185,129,0.14); --status-success-border:rgba(16,185,129,0.28);
+  --status-danger-fg:#FFA9D0;  --status-danger-bg:rgba(244,114,182,0.14); --status-danger-border:rgba(244,114,182,0.30);
+  --status-warning-fg:#FDE08A; --status-warning-bg:rgba(245,158,11,0.14); --status-warning-border:rgba(245,158,11,0.28);
+  --status-info-fg:#BBB6FF;    --status-info-bg:rgba(172,166,255,0.14); --status-info-border:rgba(172,166,255,0.28);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-xl: 20px; --radius-2xl: 26px;
 }

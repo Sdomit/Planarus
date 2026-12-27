@@ -173,6 +173,19 @@ describe('Cosmo theme', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light-cosmo')
     expect(localStorage.getItem('planarus.theme')).toBe('light-cosmo')
   })
+
+  it('switches style from the account menu and keeps it across light and dark', () => {
+    render(<Layout />)
+    openAccountMenu()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Aura' }))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light-aura')
+    expect(localStorage.getItem('planarus.theme')).toBe('light-aura')
+    expect(screen.getByRole('button', { name: 'Aura' }).getAttribute('aria-pressed')).toBe('true')
+
+    fireEvent.click(screen.getByLabelText('Toggle theme'))
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark-aura')
+  })
 })
 
 describe('navigation state survives a reload', () => {
