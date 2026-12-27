@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type OpenApiContract } from '../api/client'
 import CopyButton from './CopyButton'
+import { Icon } from './Icon'
 
 // P17.5: ChatGPT / GPT Actions card. Fetches the curated contract from
 // /integrations/gpt-openapi (a mirror of app/api/external/openapi.py) and, given
@@ -77,7 +78,7 @@ export default function GptActionsCard(
       </div>
       {profile === 'read_propose' && (
         <p style={{ color: 'var(--status-warning-fg, var(--text-tertiary))', fontSize: 'var(--text-xs)', margin: '0 0 var(--space-3)' }}>
-          ⚠ The read+propose contract is gated — don’t import it for a first live GPT.
+          <Icon name="alert-triangle" className="ic-14 ic-inline" />The read+propose contract is gated — don’t import it for a first live GPT.
         </p>
       )}
 

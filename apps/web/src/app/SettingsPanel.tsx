@@ -9,6 +9,7 @@ import RecipesCard from './RecipesCard'
 import WebhooksCard from './WebhooksCard'
 import ExportCard from './ExportCard'
 import BackupsCard from './BackupsCard'
+import { Icon } from './Icon'
 
 const SWITCH_KEYS = ['email_enabled', 'email_from', 'external_api_active', 'lan_mode_active', 'registration_open', 'backup_enabled', 'backup_retention', 'backup_offsite'] as const
 
@@ -214,7 +215,7 @@ export default function SettingsPanel() {
             </p>
             {s.lan_permitted_by_env ? (
               <p style={{ color: 'var(--status-warning-fg, var(--text-tertiary))', fontSize: 'var(--text-sm)', margin: '6px 0 0' }}>
-                ⚠ LAN traffic is plain HTTP — <strong>unencrypted on your local network</strong> (an
+                <Icon name="alert-triangle" className="ic-14 ic-inline" />LAN traffic is plain HTTP — <strong>unencrypted on your local network</strong> (an
                 accepted, documented tradeoff). Unchecking pauses LAN access immediately without a
                 restart; it never affects this machine&apos;s own loopback access. Setup:{' '}
                 <code>docs/guide/lan-team-mode.md</code>.
@@ -237,7 +238,7 @@ export default function SettingsPanel() {
             <button type="button" className="btn btn-solid btn-sm" onClick={save} disabled={saving}>
               {saving ? 'Saving…' : 'Save'}
             </button>
-            {saved && <span style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Saved ✓</span>}
+            {saved && <span style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}><Icon name="check" className="ic-14 ic-inline" />Saved</span>}
           </div>
         </>
       )}

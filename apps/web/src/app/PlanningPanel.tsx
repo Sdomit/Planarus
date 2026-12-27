@@ -23,6 +23,7 @@ import { buildConnectionTargets } from './connectionTargets'
 import { usePlanningFinder } from './PlanningFinder'
 import { ReferencedBy } from './ReferencedBy'
 import './planning-panel.css'
+import { askText } from './ask'
 
 // P16.3 (D33): team members (for the assignee picker) + the signed-in user id
 // (for "assigned to me"). Empty/null in local mode, so the whole assignee UI is
@@ -559,7 +560,7 @@ export default function PlanningPanel({
             className="btn btn-outline btn-sm"
             onClick={() => { setShowCreate(v => !v); setCreateError(null) }}
           >
-            {showCreate ? 'Cancel' : '+ Add'}
+            {showCreate ? 'Cancel' : <><Icon name="plus" className="ic-14" /> Add</>}
           </button>
         </div>
 
@@ -761,7 +762,7 @@ function ExpandableRow({
         aria-expanded={open}
         aria-controls={`row-details-${id}`}
       >
-        <span className="pp-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+        <span className="pp-caret" aria-hidden="true"><Icon name="chevron-right" className="ic-14" /></span>
         {header}
       </button>
       {open && <div className="pp-task-details" id={`row-details-${id}`}>{children}</div>}
@@ -871,7 +872,7 @@ function PhasesSection({ phases, tasks = [], decisions = [], risks = [], project
   const rollups = phaseRollups(tasks, decisions, risks)
   const [view, setView] = useState<'list' | 'board'>('list')
   const statusKeys = statuses && statuses.length ? statuses.map(o => o.key) : PHASE_STATUSES
-  const onAddNew = addStatus ? () => promptNewStatus(addStatus) : undefined
+  const onAddNew = addStatus ? () => void promptNewStatus(addStatus) : undefined
   const colorOf = colorMapOf(statuses)
   const mgr = useStatusManager({ projectId, entityType: 'phase', kind: 'phase', statuses, reload: reloadStatuses })
   const onUpdated = (u: Phase) => setPhases(prev => prev.map(p => (p.id === u.id ? u : p)))
@@ -946,7 +947,7 @@ function PhaseListRow({ phase, rollup, update, remove, dragProps, move, statusKe
     <li className="pp-row pp-row-expandable pp-row-managed" {...dragProps}>
       <div className="pp-row-main-wrap">
         <button type="button" className="pp-row-main" onClick={() => setOpen(v => !v)} aria-expanded={open}>
-          <span className="pp-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+          <span className="pp-caret" aria-hidden="true"><Icon name="chevron-right" className="ic-14" /></span>
           {editable.node ?? <span className="pp-row-title">{phase.title}</span>}
           <ConnectionCount entityType="phase" entityId={phase.id} label={phase.title} />
         </button>
@@ -1067,8 +1068,8 @@ function statusKeysOf(taskStatuses?: StatusOption[]): string[] {
 }
 
 /** Prompt for a new status name and create it (the server slugifies the key). */
-function promptNewStatus(add: (label: string) => Promise<void>): void {
-  const label = window.prompt('New status name (e.g. "In Review")')?.trim()
+async function promptNewStatus(add: (label: string) => Promise<void>): Promise<void> {
+  const label = await askText({ title: 'New status', placeholder: 'In Review', action: 'Add status' })
   if (label) void add(label)
 }
 
@@ -1301,8 +1302,8 @@ function TaskBoard({
           })}
           {group === 'status' && addTaskStatus && (
             <div className="ab-col ab-col-add">
-              <button type="button" className="ab-col-add-btn" onClick={() => promptNewStatus(addTaskStatus)}>
-                + Add column
+              <button type="button" className="ab-col-add-btn" onClick={() => void promptNewStatus(addTaskStatus)}>
+                <Icon name="plus" className="ic-14" /> Add column
               </button>
             </div>
           )}
@@ -1321,7 +1322,7 @@ function TaskDialog({ task, phases, stages, projectId, onClose, onTaskUpdated, s
     <Modal className="pp-dialog" labelledBy="pp-task-dialog-title" onClose={onClose}>
       <div className="pp-dialog-head">
         <span className="pp-dialog-title" id="pp-task-dialog-title">{task.title}</span>
-        <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
+        <button type="button" className="modal-close" onClick={onClose} aria-label="Close"><Icon name="x" className="ic-18" /></button>
       </div>
       <TaskDetailBody task={task} phases={phases} stages={stages} projectId={projectId} onTaskUpdated={onTaskUpdated} statusKeys={statusKeys} />
     </Modal>
@@ -1454,7 +1455,7 @@ function TaskDetailBody({ task, phases, stages, projectId, onTaskUpdated, status
               <span className={i.done ? 'pp-check-done' : ''}>{i.label}</span>
             </label>
             <button type="button" className="pp-check-remove" aria-label={`Remove ${i.label}`}
-              onClick={() => removeItem(i)}>×</button>
+              onClick={() => removeItem(i)}><Icon name="x" className="ic-14" /></button>
           </div>
         ))}
         {checklistError && <p className="form-error" role="alert">{checklistError}</p>}
@@ -1493,7 +1494,7 @@ function TaskRow({ task, phases, stages, projectId, onTaskUpdated, onDelete, dra
   const { run, node: errorNode } = useSectionMutate()
   const update = (patch: Parameters<typeof api.tasks.update>[1]) => run(api.tasks.update(task.id, patch), onTaskUpdated)
   const editable = useEditable(task.title, t => update({ title: t }))
-  const onAddNew = addTaskStatus ? () => promptNewStatus(addTaskStatus) : undefined
+  const onAddNew = addTaskStatus ? () => void promptNewStatus(addTaskStatus) : undefined
 
   async function addSubtask(e: React.FormEvent) {
     e.preventDefault()
@@ -1512,7 +1513,7 @@ function TaskRow({ task, phases, stages, projectId, onTaskUpdated, onDelete, dra
           aria-expanded={open}
           aria-controls={`task-details-${task.id}`}
         >
-          <span className="pp-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+          <span className="pp-caret" aria-hidden="true"><Icon name="chevron-right" className="ic-14" /></span>
           {editable.node ?? <span className="pp-row-title">{task.title}</span>}
           {subtasks.length > 0 && <span className="pp-subcount">{subtasks.length}</span>}
           <ConnectionCount entityType="task" entityId={task.id} label={task.title} />
@@ -1545,7 +1546,7 @@ function TaskRow({ task, phases, stages, projectId, onTaskUpdated, onDelete, dra
                 <button type="submit" className="btn btn-outline btn-sm">Add</button>
               </form>
             ) : (
-              <button type="button" className="pp-row-act pp-add-sub" onClick={() => setAddingSub(true)}>+ Sub-task</button>
+              <button type="button" className="pp-row-act pp-add-sub" onClick={() => setAddingSub(true)}><Icon name="plus" className="ic-14" /> Sub-task</button>
             )
           )}
         </div>
@@ -1562,7 +1563,7 @@ function MilestonesSection({ milestones, projectId, setMilestones, statuses, add
 }) {
   const [view, setView] = useState<'list' | 'board'>('list')
   const statusKeys = statuses && statuses.length ? statuses.map(o => o.key) : MILESTONE_STATUSES
-  const onAddNew = addStatus ? () => promptNewStatus(addStatus) : undefined
+  const onAddNew = addStatus ? () => void promptNewStatus(addStatus) : undefined
   const colorOf = colorMapOf(statuses)
   const mgr = useStatusManager({ projectId, entityType: 'milestone', kind: 'milestone', statuses, reload: reloadStatuses })
   const finder = usePlanningFinder({
@@ -1637,7 +1638,7 @@ function MilestoneListRow({ milestone, update, remove, dragProps, move, statusKe
     <li id={`pp-entity-${milestone.id}`} className="pp-row pp-row-expandable pp-row-managed" {...dragProps}>
       <div className="pp-row-main-wrap">
         <button type="button" className="pp-row-main" onClick={() => setOpen(v => !v)} aria-expanded={open}>
-          <span className="pp-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+          <span className="pp-caret" aria-hidden="true"><Icon name="chevron-right" className="ic-14" /></span>
           {editable.node ?? <span className="pp-row-title">{milestone.title}</span>}
           {milestone.target_date && <span className="pp-meta">{milestone.target_date}</span>}
           <ConnectionCount entityType="milestone" entityId={milestone.id} label={milestone.title} />
@@ -1673,7 +1674,7 @@ function DecisionsSection({ decisions, phases = [], projectId, setDecisions, sta
 }) {
   const [view, setView] = useState<'list' | 'board'>('list')
   const statusKeys = statuses && statuses.length ? statuses.map(o => o.key) : DECISION_STATUSES
-  const onAddNew = addStatus ? () => promptNewStatus(addStatus) : undefined
+  const onAddNew = addStatus ? () => void promptNewStatus(addStatus) : undefined
   const colorOf = colorMapOf(statuses)
   const mgr = useStatusManager({ projectId, entityType: 'decision', kind: 'decision', statuses, reload: reloadStatuses })
   const finder = usePlanningFinder({
@@ -1749,7 +1750,7 @@ function DecisionListRow({ decision, phases = [], update, remove, dragProps, mov
     <li className="pp-row pp-row-expandable pp-row-managed" {...dragProps}>
       <div className="pp-row-main-wrap">
         <button type="button" className="pp-row-main" onClick={() => setOpen(v => !v)} aria-expanded={open}>
-          <span className="pp-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+          <span className="pp-caret" aria-hidden="true"><Icon name="chevron-right" className="ic-14" /></span>
           {editable.node ?? <span className="pp-row-title">{decision.title}</span>}
           <ConnectionCount entityType="decision" entityId={decision.id} label={decision.title} />
         </button>
@@ -1784,7 +1785,7 @@ function RisksSection({
 }) {
   const [view, setView] = useState<'list' | 'board'>('list')
   const statusKeys = statuses && statuses.length ? statuses.map(o => o.key) : RISK_STATUSES
-  const onAddNew = addStatus ? () => promptNewStatus(addStatus) : undefined
+  const onAddNew = addStatus ? () => void promptNewStatus(addStatus) : undefined
   const colorOf = colorMapOf(statuses)
   const mgr = useStatusManager({ projectId, entityType: 'risk', kind: 'riskstatus', statuses, reload: reloadStatuses })
   const finder = usePlanningFinder({
@@ -1871,7 +1872,7 @@ function RiskListRow({ risk, phases = [], update, remove, dragProps, move, statu
     <li className="pp-row pp-row-expandable pp-row-managed" {...dragProps}>
       <div className="pp-row-main-wrap">
         <button type="button" className="pp-row-main" onClick={() => setOpen(v => !v)} aria-expanded={open}>
-          <span className="pp-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+          <span className="pp-caret" aria-hidden="true"><Icon name="chevron-right" className="ic-14" /></span>
           {editable.node ?? <span className="pp-row-title">{risk.title}</span>}
           <ConnectionCount entityType="risk" entityId={risk.id} label={risk.title} />
         </button>

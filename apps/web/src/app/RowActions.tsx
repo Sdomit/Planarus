@@ -24,16 +24,16 @@ export function RowActions({
   return (
     <span className="pp-row-actions" onClick={e => e.stopPropagation()}>
       {dragHandle && (
-        <span className="pp-drag-handle" aria-hidden="true" title="Drag to reorder">⠿</span>
+        <span className="pp-drag-handle" aria-hidden="true" title="Drag to reorder"><Icon name="grip" className="ic-14" /></span>
       )}
       {onMoveUp && (
         <button type="button" className="pp-row-act" aria-label={`Move ${title} up`.trim()} onClick={onMoveUp}>
-          <span aria-hidden="true">↑</span>
+          <Icon name="arrow-up" className="ic-14" />
         </button>
       )}
       {onMoveDown && (
         <button type="button" className="pp-row-act" aria-label={`Move ${title} down`.trim()} onClick={onMoveDown}>
-          <span aria-hidden="true">↓</span>
+          <Icon name="arrow-down" className="ic-14" />
         </button>
       )}
       {onEdit && (

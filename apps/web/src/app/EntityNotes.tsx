@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, Comment, Link } from '../api/client'
 import { Markdown } from './markdown'
 import { isAllowedLink, normalizeUrl } from './uri-policy'
+import { Icon } from './Icon'
 
 // #118: the implementation moved to `uri-policy`, where the server's copy of the
 // same rule can be diffed against it. Re-exported because this was its home and
@@ -104,7 +105,7 @@ export function EntityNotes({
                 {c.author_display ?? c.author_type} · {c.created_at.slice(0, 10)}
               </span>
               <button type="button" className="btn btn-ghost btn-xs" aria-label={`Delete note on ${label}`}
-                onClick={() => removeNote(c.id)}>×</button>
+                onClick={() => removeNote(c.id)}><Icon name="x" className="ic-14" /></button>
             </div>
           ))}
         </>

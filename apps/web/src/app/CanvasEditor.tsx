@@ -30,6 +30,8 @@ import {
   type EntityRef,
 } from './canvasCards'
 import { CANVAS_SHAPES } from './canvasShapes'
+import { Icon } from './Icon'
+import { askText } from './ask'
 
 // Self-host fonts so the canvas works fully offline (no CDN fetch). Vite serves
 // apps/web/public/ at '/', so Excalidraw resolves /fonts/<Family>/... locally.
@@ -352,9 +354,9 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
   const addPin = useCallback(async () => {
     const canvas = apiRef.current
     if (!canvas) return
-    const note = window.prompt('Review pin note')
-    if (note == null || !note.trim()) return
-    const c = await api.comments.create(projectIdRef.current, { entity_type: 'doc', entity_id: docId, body: note.trim() })
+    const note = await askText({ title: 'Review pin note', action: 'Drop pin' })
+    if (!note) return
+    const c = await api.comments.create(projectIdRef.current, { entity_type: 'doc', entity_id: docId, body: note })
     setComments((prev) => [...prev, c])
     const st = canvas.getAppState()
     const zoom = st.zoom.value || 1
@@ -393,7 +395,7 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
     saveState === 'saving' ? 'Saving…' :
     saveState === 'saved' ? 'Saved' :
     saveState === 'unsaved' ? 'Unsaved changes' :
-    saveState === 'conflict' ? '⚠ Updated elsewhere — reopen to reload' :
+    saveState === 'conflict' ? 'Updated elsewhere — reopen to reload' :
     `Error: ${saveError ?? 'unknown'}`
 
   const live = selectedCard ? entityMap.get(selectedCard.id) : undefined
@@ -419,7 +421,7 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
         className="dp-editor-nav"
         style={{ padding: 'var(--space-3) var(--space-4)', borderBottom: '1px solid var(--border-subtle)', position: 'relative' }}
       >
-        <button className="btn btn-ghost btn-sm" onClick={onBack} title="Back to list">← Back</button>
+        <button className="btn btn-ghost btn-sm" onClick={onBack} title="Back to list"><Icon name="arrow-left" className="ic-14" /> Back</button>
         <span className="dp-editor-name">{doc.title}</span>
         <StatusBadge kind="docstatus" value={doc.status} />
         {lockedByOther && (
@@ -427,28 +429,28 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
             className="badge badge-warning badge-sm"
             title="Someone else holds the edit lock; your canvas is read-only until they leave"
           >
-            🔒 {editorName} is editing — read-only
+            <Icon name="lock" className="ic-14" /> {editorName} is editing — read-only
           </span>
         )}
         <button className="btn btn-outline btn-sm" onClick={openPicker} title="Insert a card bound to a project entity">
-          ＋ Card
+          <Icon name="plus" className="ic-14" /> Card
         </button>
         <button className="btn btn-outline btn-sm" onClick={addNote} title="Drop a sticky note (recolor & edit with Excalidraw's controls)">
-          🟨 Note
+          <Icon name="sticky-note" className="ic-14" /> Note
         </button>
         <button className="btn btn-outline btn-sm" onClick={openShapes} title={`Open the shape library — ${CANVAS_SHAPES.length} flowchart, planning and annotation shapes to drag onto the canvas`}>
-          ⬡ Shapes
+          <Icon name="shapes" className="ic-14" /> Shapes
         </button>
         <button className="btn btn-outline btn-sm" onClick={addPin} title="Drop a review pin on the canvas, bound to a comment">
-          📍 Pin
+          <Icon name="map-pin" className="ic-14" /> Pin
         </button>
         <button className="btn btn-ghost btn-sm" onClick={() => { setShowComments((o) => !o); loadComments() }} title="Review comments">
-          💬 Comments{comments.length ? ` (${comments.length})` : ''}
+          <Icon name="message" className="ic-14" /> Comments{comments.length ? ` (${comments.length})` : ''}
         </button>
         {selectedCard && (
           <span className="badge badge-neutral badge-sm" style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)', maxWidth: 360 }}>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              🔗 {live
+              <Icon name="link" className="ic-14 ic-inline" />{live
                 ? `${KIND_NAME[live.kind]}: ${live.title} · ${live.meta ? `${live.status} · ${live.meta}` : live.status}`
                 : `${KIND_NAME[selectedCard.kind]} · unavailable`}
             </span>
@@ -465,7 +467,7 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
           <Modal className="modal-xl" labelledBy="cv-pick-title" onClose={() => setPickerOpen(false)}>
               <div className="modal-header">
                 <span className="modal-title" id="cv-pick-title">Insert from project</span>
-                <button type="button" className="modal-close" onClick={() => setPickerOpen(false)} aria-label="Close">✕</button>
+                <button type="button" className="modal-close" onClick={() => setPickerOpen(false)} aria-label="Close"><Icon name="x" className="ic-18" /></button>
               </div>
               <div className="modal-body cv-pick-body">
                 <input
@@ -549,12 +551,12 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-3)', borderBottom: '1px solid var(--border-subtle)' }}>
               <span style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>Comments</span>
-              <button type="button" className="btn btn-ghost btn-xs" onClick={() => setShowComments(false)}>✕</button>
+              <button type="button" className="btn btn-ghost btn-xs" aria-label="Close comments" onClick={() => setShowComments(false)}><Icon name="x" className="ic-14" /></button>
             </div>
             <div style={{ flex: 1, overflowY: 'auto' }}>
               {comments.length === 0 ? (
                 <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', padding: 'var(--space-3)' }}>
-                  {commentsLoaded.current ? 'No comments yet. Add one below, or drop a 📍 pin.' : 'Loading…'}
+                  {commentsLoaded.current ? 'No comments yet. Add one below, or drop a pin.' : 'Loading…'}
                 </p>
               ) : (
                 comments.map((c) => {
@@ -567,7 +569,7 @@ export function CanvasEditor({ docId, onBack }: CanvasEditorProps) {
                       style={{ padding: 'var(--space-2) var(--space-3)', borderBottom: '1px solid var(--border-subtle)', cursor: pinned ? 'pointer' : 'default' }}
                     >
                       <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-primary)', whiteSpace: 'pre-wrap' }}>
-                        {pinned && '📍 '}{c.body}
+                        {pinned && <Icon name="map-pin" className="ic-14 ic-inline" />}{c.body}
                       </div>
                       <div style={{ fontSize: 'var(--text-2xs)', color: 'var(--text-tertiary)', marginTop: 2 }}>
                         {c.author_type} · {c.created_at.slice(0, 10)}

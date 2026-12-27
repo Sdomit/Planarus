@@ -228,7 +228,7 @@ describe('GitSnapshotPanel — Phase 12c pull requests', () => {
     render(<GitSnapshotPanel projectId="proj_1" />)
     fireEvent.click(await screen.findByRole('button', { name: /load prs/i }))
     fireEvent.click(await screen.findByRole('button', { name: /add link/i }))
-    await waitFor(() => expect(screen.getByText('linked ✓')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('linked')).toBeTruthy())
     expect(api.links.create).toHaveBeenCalledWith('proj_1', {
       entity_type: 'project', entity_id: 'proj_1', url: pr.url, title: 'PR #7 — Add PR layer',
     })

@@ -291,7 +291,7 @@ function LanAddress() {
         title={`Copy ${url} — other devices can reach it only in LAN team mode`}
         onClick={() => void navigator.clipboard?.writeText(url).then(() => setCopied(true), () => {})}
       >
-        {copied ? 'copied ✓' : 'ip'}
+        {copied ? 'copied' : 'ip'}
       </button>
     </>
   )
@@ -358,8 +358,14 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
   const project = routed?.project ?? internalProject
   // Every "set the view" call site below still calls this — routed mode
   // redirects it into a URL change instead of a state write.
+  const routeTo = (v: MainView, p: SelectedProject, tab?: PlanningTabKey) => {
+    // `/` reopens the saved view, which is still this page's. Without this,
+    // Dashboard needed a second click.
+    if (v === 'dashboard') localStorage.setItem(NAV_KEY, JSON.stringify({ view: v, project: p }))
+    routed!.onNavigate(v, p, tab)
+  }
   const setMainView = (v: MainView) => {
-    if (routed) routed.onNavigate(v, project!)
+    if (routed) routeTo(v, project!)
     else setInternalMainView(v)
   }
   // A route-resolved project is always non-null; `p` is only ever null from
@@ -513,7 +519,7 @@ export default function Layout({ initialView, routed }: LayoutProps = {}) {
       setPlanningFocus(options?.focusEntityId)
     }
     if (routed) {
-      routed.onNavigate(view, projectOverride ?? project!, view === 'planning' ? (options?.planningTab ?? 'phases') : undefined)
+      routeTo(view, projectOverride ?? project!, view === 'planning' ? (options?.planningTab ?? 'phases') : undefined)
     } else {
       if (projectOverride) setInternalProject(projectOverride)
       setInternalMainView(view)

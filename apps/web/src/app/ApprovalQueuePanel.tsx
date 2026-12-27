@@ -388,19 +388,21 @@ export default function ApprovalQueuePanel({
 
               {selected.is_expired && (
                 <div className="alert alert-warning" role="alert">
-                  <span className="alert-body">⚠ This proposal has expired and can no longer be applied.</span>
+                  <Icon name="alert-triangle" className="alert-icon" />
+                  <span className="alert-body">This proposal has expired and can no longer be applied.</span>
                 </div>
               )}
               {selected.stale_reason && (
                 <div className="alert alert-warning" role="alert">
-                  <span className="alert-body">⚠ {selected.stale_reason}. {selected.status === 'failed'
+                  <Icon name="alert-triangle" className="alert-icon" />
+                  <span className="alert-body">{selected.stale_reason}. {selected.status === 'failed'
                     ? 'This failed proposal cannot be applied as written. Ask the agent for a new proposal using a status listed in this project.'
                     : 'Applying will be blocked; a new proposal is required.'}</span>
                 </div>
               )}
 
               <p className="aqp-secret-note">
-                🔒 Secrets are blocked at proposal time (best-effort); patch content is never logged or audited.
+                <Icon name="lock" className="ic-14 ic-inline" />Secrets are blocked at proposal time (best-effort); patch content is never logged or audited.
               </p>
 
               <h4 className="aqp-diff-title">Proposed changes</h4>

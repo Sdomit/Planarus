@@ -9,6 +9,8 @@ import {
   type Workspace,
 } from '../api/client'
 import { ChangePasswordForm, useAuthInfo } from './auth'
+import { Icon } from './Icon'
+import { askConfirm } from './ask'
 
 /**
  * P16.2 — the Team surface (team mode only; the nav item is hidden in local
@@ -117,7 +119,7 @@ function TempPasswordModal({
         </div>
         <div className="modal-footer">
           <button type="button" className="btn btn-outline btn-sm" onClick={copy}>
-            {copied ? 'Copied ✓' : 'Copy'}
+            {copied ? <><Icon name="check" className="ic-14" /> Copied</> : 'Copy'}
           </button>
           <button ref={doneRef} type="button" className="btn btn-solid btn-sm" onClick={onClose}>Done</button>
         </div>
@@ -193,8 +195,8 @@ function AccountsSection({
     }
   }
 
-  const resetPw = (u: AdminUser) => {
-    if (!window.confirm(`Reset the password for ${u.email}? Every session for the account will be signed out.`)) return
+  const resetPw = async (u: AdminUser) => {
+    if (!(await askConfirm({ title: `Reset the password for ${u.email}?`, body: 'Every session for the account will be signed out.', action: 'Reset password' }))) return
     setBusy(true)
     setError(null)
     api.admin
@@ -282,15 +284,15 @@ function AccountsSection({
                 </div>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                   <button type="button" className="btn btn-ghost btn-xs" disabled={busy}
-                    onClick={() => resetPw(u)}>Reset password</button>
+                    onClick={() => void resetPw(u)}>Reset password</button>
                   <button type="button" className="btn btn-ghost btn-xs" disabled={busy}
                     onClick={() => run(() => api.admin.setAdmin(u.id, !u.is_admin))}>
                     {u.is_admin ? 'Remove admin' : 'Make admin'}
                   </button>
                   {u.is_active ? (
                     <button type="button" className="btn btn-ghost btn-xs" disabled={busy}
-                      onClick={() => {
-                        if (window.confirm(`Deactivate ${u.email}? They are signed out everywhere and cannot sign in until reactivated.`)) {
+                      onClick={async () => {
+                        if (await askConfirm({ title: `Deactivate ${u.email}?`, body: 'They are signed out everywhere and cannot sign in until reactivated.', action: 'Deactivate' })) {
                           run(() => api.admin.deactivate(u.id))
                         }
                       }}>Deactivate</button>
@@ -414,8 +416,8 @@ function WorkspaceMembers({
                     {ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
                   </select>
                   <button type="button" className="btn btn-ghost btn-xs" disabled={busy}
-                    onClick={() => {
-                      if (window.confirm(`Remove ${m.email} from ${workspace.name}?`)) {
+                    onClick={async () => {
+                      if (await askConfirm({ title: `Remove ${m.email} from ${workspace.name}?`, action: 'Remove' })) {
                         run(() => api.members.remove(workspace.id, m.user_id))
                       }
                     }}>Remove</button>
@@ -521,7 +523,7 @@ export default function TeamPanel() {
         <button type="button" className="btn btn-outline btn-sm" onClick={() => { setChangingPw(v => !v); setPwChanged(false) }}>
           {changingPw ? 'Cancel' : 'Change password'}
         </button>
-        {pwChanged && <span style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}>Password changed ✓</span>}
+        {pwChanged && <span style={{ color: 'var(--text-tertiary)', fontSize: 'var(--text-sm)' }}><Icon name="check" className="ic-14 ic-inline" />Password changed</span>}
         {changingPw && (
           <div style={{ flexBasis: '100%' }}>
             <ChangePasswordForm onChanged={() => { setChangingPw(false); setPwChanged(true) }} />

@@ -198,10 +198,12 @@ body {
 }
 .ab-brand-name { color: var(--ab-sidebar-text-primary); letter-spacing: -0.03em; }
 .ab-brand-env { color: var(--ab-sidebar-text-muted); }
+/* Three lines share the 60px header with the topbar beside it. */
+.ab-brand > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: var(--leading-tight); }
 .ab-brand-titleline { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ab-mcp-activity {
-  display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin-top: 4px;
-  font-size: 10px; font-weight: 650;
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  font-size: var(--text-2xs); font-weight: 650;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .ab-mcp-activity--active { color: var(--status-success-fg, #16803c); }
@@ -243,74 +245,53 @@ body {
    would look authoritative and do nothing. */
 
 /* ── Sidebar todos (project-scoped, self-nesting checklist) ─────────────── */
-.ab-todos { margin-top: var(--space-4); border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: var(--space-2); }
+.ab-todos { margin-top: var(--space-4); border-top: 1px solid var(--ab-sidebar-border); padding-top: var(--space-2); }
 .ab-todos-head {
   display: flex; align-items: center; gap: 6px; width: 100%;
   background: none; border: 0; cursor: pointer;
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-  color: #8696AC;
+  color: var(--ab-sidebar-text-muted);
 }
-.ab-todos-head:hover { color: #C2CCDC; }
+.ab-todos-head:hover { color: var(--ab-sidebar-text-primary); }
 .ab-todos-chev { transition: transform var(--duration-fast) var(--ease-standard); }
 .ab-todos-chev.collapsed { transform: rotate(-90deg); }
 .ab-todos-title { flex: 1; text-align: left; }
 .ab-todos-count {
-  font-size: 10px; font-weight: 700; color: #C2CCDC;
-  background: rgba(255, 255, 255, 0.08); border-radius: 999px; padding: 1px 7px;
+  font-size: var(--text-2xs); font-weight: 700; color: var(--ab-sidebar-text-secondary);
+  background: var(--ab-sidebar-panel-hover); border-radius: var(--radius-full); padding: 1px 7px;
 }
 .ab-todos-list { max-height: 34vh; overflow-y: auto; }
-.ab-todos-empty { font-size: var(--text-xs); color: #67748C; padding: 4px var(--space-3) 8px; }
-.ab-todo-row { display: flex; align-items: center; gap: 6px; padding: 3px var(--space-3) 3px 8px; border-radius: 6px; }
-.ab-todo-row:hover { background: rgba(255, 255, 255, 0.04); }
+.ab-todos-empty { font-size: var(--text-xs); color: var(--ab-sidebar-text-muted); padding: 4px var(--space-3) 8px; }
+.ab-todo-row { display: flex; align-items: center; gap: 6px; padding: 3px var(--space-3) 3px 8px; border-radius: var(--radius-md); }
+.ab-todo-row:hover { background: var(--ab-sidebar-panel-hover); }
 .ab-todo-check { accent-color: var(--accent); flex: none; cursor: pointer; }
 .ab-todo-label {
-  flex: 1; min-width: 0; font-size: var(--text-sm); color: #C2CCDC; cursor: text;
+  flex: 1; min-width: 0; font-size: var(--text-sm); color: var(--ab-sidebar-text-secondary); cursor: text;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.ab-todo-label.done { color: #67748C; text-decoration: line-through; }
+.ab-todo-label.done { color: var(--ab-sidebar-text-muted); text-decoration: line-through; }
 .ab-todo-act {
-  flex: none; width: 18px; height: 18px; line-height: 1; border: 0; border-radius: 4px;
-  background: none; color: #67748C; cursor: pointer; font-size: 14px;
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--ab-sidebar-text-muted); cursor: pointer;
 }
 /* Only hide-until-hover where hovering exists. On touch there is no hover, so
    this control was permanently invisible and the todo could not be deleted. */
 @media (hover: hover) {
-  .ab-todo-act { opacity: 0; }
-  .ab-todo-row:hover .ab-todo-act, .ab-todo-row:focus-within .ab-todo-act { opacity: 1; }
+  /* No width while hidden, so the label gets the whole row. Still focusable. */
+  .ab-todo-act { opacity: 0; width: 0; margin-left: -6px; overflow: hidden; }
+  .ab-todo-row:hover .ab-todo-act, .ab-todo-row:focus-within .ab-todo-act { opacity: 1; width: 20px; margin-left: 0; }
 }
-.ab-todo-act:hover { background: rgba(255, 255, 255, 0.1); color: #F8FAFC; }
+.ab-todo-act:hover { background: var(--bg-muted); color: var(--ab-sidebar-text-primary); }
 .ab-todos-add { padding: 6px var(--space-3) 2px; }
 .ab-todos-input {
-  width: 100%; box-sizing: border-box; font-size: var(--text-sm); color: #E2E8F0;
-  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 6px; padding: 5px 8px;
+  width: 100%; box-sizing: border-box; font-size: var(--text-sm); color: var(--ab-sidebar-text-primary);
+  background: var(--ab-sidebar-panel); border: 1px solid var(--ab-sidebar-border);
+  border-radius: var(--radius-md); padding: 5px 8px;
 }
-.ab-todos-input::placeholder { color: #67748C; }
+.ab-todos-input::placeholder { color: var(--ab-sidebar-text-muted); }
 .ab-todos-input:focus { outline: none; border-color: var(--accent); }
-
-/* The existing todo module assumed a dark sidebar. Restore its contrast on the
-   reference's white sidebar without changing its behaviour. */
-[data-theme="light-cosmo"] .ab-todos { border-top-color: var(--ab-sidebar-border); }
-[data-theme="light-cosmo"] .ab-todos-head { color: var(--ab-sidebar-text-muted); }
-[data-theme="light-cosmo"] .ab-todos-head:hover { color: var(--ab-sidebar-text-primary); }
-[data-theme="light-cosmo"] .ab-todos-count {
-  color: var(--ab-sidebar-text-secondary);
-  background: var(--ab-sidebar-panel-hover);
-}
-[data-theme="light-cosmo"] .ab-todos-empty,
-[data-theme="light-cosmo"] .ab-todo-label.done,
-[data-theme="light-cosmo"] .ab-todo-act,
-[data-theme="light-cosmo"] .ab-todos-input::placeholder { color: var(--ab-sidebar-text-muted); }
-[data-theme="light-cosmo"] .ab-todo-row:hover,
-[data-theme="light-cosmo"] .ab-todo-act:hover { background: var(--ab-sidebar-panel-hover); }
-[data-theme="light-cosmo"] .ab-todo-label { color: var(--ab-sidebar-text-secondary); }
-[data-theme="light-cosmo"] .ab-todo-act:hover { color: var(--ab-sidebar-text-primary); }
-[data-theme="light-cosmo"] .ab-todos-input {
-  color: var(--ab-sidebar-text-primary);
-  background: #FFFFFF;
-  border-color: var(--ab-sidebar-border);
-}
 
 .ab-topbar {
   border-bottom-color: rgba(var(--ab-brand-cool-rgb), 0.12);
@@ -383,7 +364,7 @@ body {
 .ab-menu-item:hover { background: var(--bg-muted); }
 .ab-menu-item.danger { color: var(--status-danger-fg, var(--cd-500)); }
 .ab-menu-label {
-  padding: var(--space-1-5) var(--space-2) var(--space-1); font-size: 11px; font-weight: 600;
+  padding: var(--space-1-5) var(--space-2) var(--space-1); font-size: var(--text-xs); font-weight: 600;
   color: var(--text-tertiary); text-transform: uppercase; letter-spacing: var(--tracking-wide);
 }
 
@@ -398,7 +379,10 @@ body {
   .btn, .ab-menu-btn, .ab-menu-btn2, .modal-close, .sm-icon, .sm-swatch { min-width: 44px; }
   .input, .ab-todos-input { min-height: 44px; }
   .ab-tbtn { min-width: 40px; min-height: 40px; }
-  .ab-todo-act, .ab-note-del, .pp-check-remove, .dp-tree-caret { min-width: 36px; min-height: 36px; }
+  .ab-todo-act { min-width: 28px; min-height: 36px; margin-left: -4px; }
+  .ab-note-del, .pp-check-remove, .dp-tree-caret { min-width: 36px; min-height: 36px; }
+  /* The actions are always shown here, so the label takes a second line instead. */
+  .ab-todo-label { white-space: normal; overflow-wrap: anywhere; }
   .cal-filter { min-height: 36px; }
   .cal-daynum { min-height: 32px; }
   .cal-chip { min-height: 28px; }

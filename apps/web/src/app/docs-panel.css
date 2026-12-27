@@ -7,13 +7,23 @@
 
 /* List view header */
 .dp-list-header {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--space-4); margin-bottom: var(--space-4);
+  display: flex; align-items: center;
+  gap: var(--space-3); margin-bottom: var(--space-4);
 }
+.dp-list-count { margin-right: auto; font-size: var(--text-xs); color: var(--text-tertiary); white-space: nowrap; }
 
 /* Editor nav row (back + title) */
 .dp-editor-nav {
-  display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+/* The canvas toolbar is long: take a second line before crushing the title. */
+@media (min-width: 640px) {
+  .dp-editor-nav { flex-wrap: wrap; }
+  .dp-editor-nav .dp-editor-name { min-width: 140px; }
+}
+@media (max-width: 639px) {
+  .dp-list-count { display: none; }
+  .dp-list-header .dp-search { flex: 1; min-width: 0; max-width: none; }
 }
 .dp-editor-name {
   flex: 1; font-size: var(--text-base); font-weight: var(--weight-semibold);

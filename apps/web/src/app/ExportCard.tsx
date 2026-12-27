@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, type Project, type Workspace } from '../api/client'
+import { Icon } from './Icon'
 
 // P17.6b: Export / import a project as portable JSON. Backend does the graph
 // walk + id remap (GET /projects/{id}/export, POST /projects/import); this card
@@ -87,7 +88,7 @@ export default function ExportCard() {
 
       {imported && (
         <p style={{ color: 'var(--status-success-fg, var(--text-secondary))', fontSize: 'var(--text-sm)', margin: 'var(--space-2) 0 0' }}>
-          Imported “{imported}” as a new project ✓
+          <Icon name="check" className="ic-14 ic-inline" />Imported “{imported}” as a new project
         </p>
       )}
       {error && <p className="form-error" role="alert" style={{ marginTop: 'var(--space-2)' }}>{error}</p>}

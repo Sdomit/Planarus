@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, cleanup, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, cleanup, act, within } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest'
 import { Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -257,19 +257,18 @@ describe('DocsPanel', () => {
   it('deleting a note card asks first, then drops it from the grid', async () => {
     mockApi.docs.list.mockResolvedValue([DOC_SUMMARY])
     mockApi.docs.remove.mockResolvedValue(undefined)
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
     render(<DocsPanel projectId="proj_1" docType="note" onClose={vi.fn()} />)
     await waitFor(() => screen.getByText('Test Note'))
 
     fireEvent.click(screen.getByLabelText('Delete Test Note'))
-    expect(confirm).toHaveBeenCalled()
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(mockApi.docs.remove).not.toHaveBeenCalled()   // declined = no delete
 
-    confirm.mockReturnValue(true)
     fireEvent.click(screen.getByLabelText('Delete Test Note'))
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(mockApi.docs.remove).toHaveBeenCalledWith('doc_1'))
     await waitFor(() => expect(screen.queryByText('Test Note')).toBeNull())
-    confirm.mockRestore()
   })
 
   it('renaming in the editor autosaves the title without blanking it on empty', async () => {
@@ -318,8 +317,8 @@ describe('DocsPanel', () => {
     await waitFor(() => expect(screen.getByText(/No notes yet/i)).toBeTruthy())
     expect(mockApi.docs.list).toHaveBeenCalledWith('proj_1', { doc_type: 'note', q: '' })
 
-    // No "+ New Note" button and no type dropdown — the composer replaces both.
-    expect(screen.queryByText('+ New Note')).toBeNull()
+    // No "New Note" button and no type dropdown — the composer replaces both.
+    expect(screen.queryByText('New Note')).toBeNull()
     expect(screen.queryByText('Type')).toBeNull()
     const composer = screen.getByPlaceholderText('Take a note…')
     fireEvent.focus(composer)
@@ -335,17 +334,17 @@ describe('DocsPanel', () => {
     )
   })
 
-  it('shows "+ New Doc" button', async () => {
+  it('shows "New Doc" button', async () => {
     mockApi.docs.list.mockResolvedValue([])
     render(<DocsPanel projectId="proj_1" onClose={vi.fn()} />)
-    await waitFor(() => expect(screen.getByText('+ New Doc')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('New Doc')).toBeTruthy())
   })
 
-  it('clicking "+ New Doc" shows create form', async () => {
+  it('clicking "New Doc" shows create form', async () => {
     mockApi.docs.list.mockResolvedValue([])
     render(<DocsPanel projectId="proj_1" onClose={vi.fn()} />)
-    await waitFor(() => screen.getByText('+ New Doc'))
-    fireEvent.click(screen.getByText('+ New Doc'))
+    await waitFor(() => screen.getByText('New Doc'))
+    fireEvent.click(screen.getByText('New Doc'))
     expect(screen.getByPlaceholderText('Doc title')).toBeTruthy()
   })
 
@@ -355,8 +354,8 @@ describe('DocsPanel', () => {
     mockApi.docs.get.mockResolvedValue(DOC_FULL)
 
     render(<DocsPanel projectId="proj_1" onClose={vi.fn()} />)
-    await waitFor(() => screen.getByText('+ New Doc'))
-    fireEvent.click(screen.getByText('+ New Doc'))
+    await waitFor(() => screen.getByText('New Doc'))
+    fireEvent.click(screen.getByText('New Doc'))
 
     const titleInput = screen.getByPlaceholderText('Doc title')
     fireEvent.change(titleInput, { target: { value: 'New Doc' } })
@@ -472,7 +471,7 @@ describe('DocsPanel', () => {
     mockApi.docs.list.mockResolvedValue([])
     const onClose = vi.fn()
     render(<DocsPanel projectId="proj_1" onClose={onClose} />)
-    await waitFor(() => screen.getByText('+ New Doc'))
+    await waitFor(() => screen.getByText('New Doc'))
     fireEvent.click(screen.getByTitle('Close docs'))
     expect(onClose).toHaveBeenCalledOnce()
   })
@@ -503,7 +502,6 @@ describe('DocsPanel', () => {
     mockApi.docs.exportMarkdown.mockRejectedValue(
       new Error('409: {"detail":"The exported Markdown file was changed outside Planarus. Review it before exporting again."}'),
     )
-    const confirmSpy = vi.spyOn(window, 'confirm')
 
     render(<DocsPanel projectId="proj_1" onClose={vi.fn()} />)
     await waitFor(() => screen.getByText('Test Note'))
@@ -518,8 +516,7 @@ describe('DocsPanel', () => {
     // exportMarkdown called exactly once — no force-retry
     expect(mockApi.docs.exportMarkdown).toHaveBeenCalledTimes(1)
     // No confirm dialog was shown
-    expect(confirmSpy).not.toHaveBeenCalled()
-    confirmSpy.mockRestore()
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   // #183 step 3c: /docs/:docSlug — ProjectRoute resolves the slug to an id

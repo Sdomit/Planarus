@@ -4,6 +4,8 @@ import { Modal } from './Modal'
 import { api, type WebhookDelivery, type WebhookSubscription, type Workspace } from '../api/client'
 import { fmtTimestamp } from './format'
 import CopyButton from './CopyButton'
+import { Icon } from './Icon'
+import { askConfirm } from './ask'
 
 // P17.3b: Webhooks card for the Integrations tab. Create/list/delete signed
 // outbound subscriptions, send a test event, and browse the delivery log with
@@ -78,8 +80,8 @@ export default function WebhooksCard() {
       .catch((e: Error) => setError(e.message))
   }
 
-  const remove = (id: string) => {
-    if (!window.confirm('Delete this webhook? Deliveries stop immediately.')) return
+  const remove = async (id: string) => {
+    if (!(await askConfirm({ title: 'Delete this webhook?', body: 'Deliveries stop immediately.', action: 'Delete' }))) return
     api.webhooks.remove(id).then(() => reload(workspaceId)).catch((e: Error) => setError(e.message))
   }
 
@@ -129,7 +131,7 @@ export default function WebhooksCard() {
               <label className="form-label" htmlFor="wh-url">Target URL</label>
               <input id="wh-url" className="input input-sm" type="url" placeholder="https://your-endpoint/hook" value={targetUrl} onChange={e => setTargetUrl(e.target.value)} />
             </div>
-            <button type="button" className="btn btn-solid btn-sm" onClick={create} disabled={!targetUrl.trim() || !workspaceId}>+ Add webhook</button>
+            <button type="button" className="btn btn-solid btn-sm" onClick={create} disabled={!targetUrl.trim() || !workspaceId}><Icon name="plus" className="ic-14" /> Add webhook</button>
           </div>
 
           {error && <p className="form-error" role="alert">{error}</p>}

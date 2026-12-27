@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react'
 import Layout, { notificationTarget } from './Layout'
@@ -131,7 +132,7 @@ describe('LAN address', () => {
 
     fireEvent.click(await screen.findByText('ip'))
     expect(writeText).toHaveBeenCalledWith(`http://192.168.1.42:${window.location.port || '80'}`)
-    expect(await screen.findByText('copied ✓')).toBeTruthy()
+    expect(await screen.findByText('copied')).toBeTruthy()
   })
 })
 
@@ -298,6 +299,17 @@ describe('capture intake (#106)', () => {
     // No crash, no navigation — the view the user left is what they get.
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy()
   })
+})
+
+it('leaving a routed project page for the Dashboard is what `/` then reopens', async () => {
+  const project = { id: 'p1', title: 'Planarus', slug: 'planarus', workspaceSlug: 'ws' }
+  const onNavigate = vi.fn()
+  render(<Layout routed={{ project, view: 'timeline', onNavigate } as unknown as NonNullable<ComponentProps<typeof Layout>>['routed']} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Dashboard' }))
+  expect(onNavigate.mock.calls[0][0]).toBe('dashboard')
+  cleanup()
+  render(<Layout />)
+  expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeTruthy()
 })
 
 describe('badge click-through intake (#108)', () => {

@@ -44,7 +44,7 @@ describe('ContextFilesPanel', () => {
     render(<ContextFilesPanel projectId="proj_1" />)
     const pinBtn = await screen.findByText('Pin')
     fireEvent.click(pinBtn)
-    await waitFor(() => expect(screen.getByText('📌 Pinned')).toBeTruthy())
+    await waitFor(() => expect(screen.getByText('Pinned')).toBeTruthy())
   })
 
   // #98: without a way to accept the on-disk copy, a hand edit dropped the file
@@ -57,7 +57,7 @@ describe('ContextFilesPanel', () => {
     const { container } = render(<ContextFilesPanel projectId="proj_1" />)
     const view = within(container)
     fireEvent.click(await view.findByText('Accept on-disk'))
-    await waitFor(() => expect(view.getByText('📌 Pinned')).toBeTruthy())
+    await waitFor(() => expect(view.getByText('Pinned')).toBeTruthy())
     expect(view.getByText('hand-edited')).toBeTruthy()
   })
 })

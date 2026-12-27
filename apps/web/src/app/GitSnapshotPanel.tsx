@@ -112,7 +112,7 @@ export default function GitSnapshotPanel({ projectId }: { projectId: string }) {
     <div className="card" style={{ padding: 'var(--space-5)' }}>
       {header}
       {fetchNote}
-      <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 'var(--space-2) var(--space-4)', margin: 0 }}>
+      <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 'var(--space-2) var(--space-4)', margin: 0, fontSize: 'var(--text-sm)' }}>
         <Row k="Branch">
           {snap.detached
             ? <span style={{ color: 'var(--text-secondary)' }}>detached HEAD</span>
@@ -249,7 +249,7 @@ function PrSection({ projectId }: { projectId: string }) {
                   <td style={{ ...td, whiteSpace: 'nowrap' }}>
                     {pr.url && (
                       linked[pr.number] === 'done'
-                        ? <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}>linked ✓</span>
+                        ? <span style={{ fontSize: 'var(--text-xs)', color: 'var(--text-secondary)' }}><Icon name="check" className="ic-14 ic-inline" />linked</span>
                         : (
                           <button
                             type="button"
@@ -326,7 +326,9 @@ function FolderField({ projectId, current, onSaved }: {
         placeholder="Absolute path, e.g. C:\Users\you\repo"
         value={value}
         spellCheck={false}
-        autoFocus
+        // Not when the form is simply there because no folder is set: focusing it
+        // then scrolled the whole Cockpit down to this card.
+        autoFocus={current != null}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter') void saveWith(value) }}
       />

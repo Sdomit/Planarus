@@ -335,7 +335,7 @@ export default function Dashboard({ onSelectProject, onOpenAgentPrompts }: Dashb
                     Updated {new Date(p.updated_at).toLocaleDateString()}
                   </span>
                   {p.priority && <StatusBadge kind="priority" value={p.priority} />}
-                  <span className={`status-badge ${(p.mode ?? 'agentic') === 'agentic' ? 'status-badge-info' : ''}`}>{(p.mode ?? 'agentic') === 'agentic' ? 'Agentic' : 'Normal'}</span>
+                  <span className={`badge badge-${(p.mode ?? 'agentic') === 'agentic' ? 'info' : 'neutral'}`}>{(p.mode ?? 'agentic') === 'agentic' ? 'Agentic' : 'Normal'}</span>
                 </div>
               </article>
             )

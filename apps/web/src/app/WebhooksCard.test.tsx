@@ -42,7 +42,7 @@ describe('WebhooksCard', () => {
     render(<WebhooksCard />)
     await waitFor(() => screen.getByLabelText('Target URL'))
     fireEvent.change(screen.getByLabelText('Target URL'), { target: { value: 'https://b/hook' } })
-    fireEvent.click(screen.getByRole('button', { name: '+ Add webhook' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add webhook' }))
     await waitFor(() =>
       expect(create).toHaveBeenCalledWith(expect.objectContaining({ target_url: 'https://b/hook', format: 'json' })),
     )

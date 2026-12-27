@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
 import { api, type ContextFile, type DocSummary } from '../api/client'
 import { Markdown } from './markdown'
+import { Icon } from './Icon'
 
 type Source =
   | { kind: 'context'; id: string; label: string }
@@ -83,7 +84,7 @@ export default function MarkdownPreviewPanel({ projectId }: { projectId: string 
           ))}
         </select>
         <button type="button" className="btn btn-outline btn-sm" disabled={!markdown} onClick={copy}>
-          {copied ? 'Copied ✓' : 'Copy raw'}
+          {copied ? <><Icon name="check" className="ic-14" /> Copied</> : 'Copy raw'}
         </button>
         <button type="button" className="btn btn-outline btn-sm" disabled={!markdown} onClick={() => window.print()}>
           Print
@@ -93,7 +94,7 @@ export default function MarkdownPreviewPanel({ projectId }: { projectId: string 
       {error && <p className="dp-state dp-error">{error}</p>}
       {drifted && (
         <p className="dp-state" style={{ color: 'var(--status-warning-fg)' }}>
-          ⚠ This file was edited on disk after generation — you are previewing the on-disk content.
+          <Icon name="alert-triangle" className="ic-14 ic-inline" />This file was edited on disk after generation — you are previewing the on-disk content.
         </p>
       )}
 

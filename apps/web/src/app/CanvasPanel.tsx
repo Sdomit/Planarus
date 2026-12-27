@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
 import { api, type DocSummary } from '../api/client'
 import './docs-panel.css'
+import { Icon } from './Icon'
+import { askConfirm, askText } from './ask'
 
 // Excalidraw is heavy (~1MB) and browser-only — lazy-load it, same as DocsPanel.
 const CanvasEditor = lazy(() =>
@@ -62,7 +64,7 @@ export default function CanvasPanel({ projectId, onBack }: CanvasPanelProps) {
   }
 
   const renameCanvas = async (d: DocSummary) => {
-    const title = window.prompt('Rename canvas', d.title)?.trim()
+    const title = await askText({ title: 'Rename canvas', initial: d.title, action: 'Rename' })
     if (!title || title === d.title) return
     setBusy(true); setError(null)
     try {
@@ -78,7 +80,7 @@ export default function CanvasPanel({ projectId, onBack }: CanvasPanelProps) {
   }
 
   const deleteCanvas = async (d: DocSummary) => {
-    if (!window.confirm(`Delete canvas "${d.title}"? This permanently deletes it and its comments — you can't undo this.`)) return
+    if (!(await askConfirm({ title: `Delete “${d.title}”?`, body: 'This permanently deletes the canvas and its comments. You can’t undo this.', action: 'Delete canvas' }))) return
     setBusy(true); setError(null)
     try {
       await api.docs.remove(d.id)
@@ -133,10 +135,10 @@ export default function CanvasPanel({ projectId, onBack }: CanvasPanelProps) {
               </button>
               {isActive && (
                 <>
-                  <button type="button" className="btn btn-ghost btn-xs" title="Rename canvas"
-                    disabled={busy} onClick={() => renameCanvas(d)}>✎</button>
-                  <button type="button" className="btn btn-ghost btn-xs" title="Delete canvas"
-                    disabled={busy} onClick={() => deleteCanvas(d)} style={{ marginRight: 'var(--space-1)' }}>✕</button>
+                  <button type="button" className="btn btn-ghost btn-xs" title="Rename canvas" aria-label="Rename canvas"
+                    disabled={busy} onClick={() => renameCanvas(d)}><Icon name="edit" className="ic-14" /></button>
+                  <button type="button" className="btn btn-ghost btn-xs" title="Delete canvas" aria-label="Delete canvas"
+                    disabled={busy} onClick={() => deleteCanvas(d)} style={{ marginRight: 'var(--space-1)' }}><Icon name="x" className="ic-14" /></button>
                 </>
               )}
             </span>
@@ -144,7 +146,7 @@ export default function CanvasPanel({ projectId, onBack }: CanvasPanelProps) {
         })}
         <button type="button" className="btn btn-outline btn-sm" onClick={addCanvas}
           disabled={busy} title="New canvas" style={{ marginLeft: 4, flexShrink: 0 }}>
-          ＋ New
+          <Icon name="plus" className="ic-14" /> New
         </button>
       </div>
 
@@ -155,7 +157,7 @@ export default function CanvasPanel({ projectId, onBack }: CanvasPanelProps) {
           <CanvasEditor key={`${active.id}:${active.version}`} docId={active.id} onBack={onBack} />
         </Suspense>
       ) : (
-        <p className="dp-state">No canvases yet. Use ＋ New to create one.</p>
+        <p className="dp-state">No canvases yet. Use New to create one.</p>
       )}
     </div>
   )

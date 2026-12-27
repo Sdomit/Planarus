@@ -93,7 +93,7 @@ describe('SettingsPanel', () => {
     // Only the touched key is sent — untouched switches must not get pinned
     // into DB rows (their env defaults stay live).
     await waitFor(() => expect(update).toHaveBeenCalledWith({ email_enabled: true }))
-    expect(await screen.findByText('Saved ✓')).toBeTruthy()
+    expect(await screen.findByText('Saved')).toBeTruthy()
   })
 
   it('saves the backup switch (P18.2, D44)', async () => {

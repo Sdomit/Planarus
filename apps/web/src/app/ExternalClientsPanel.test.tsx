@@ -42,7 +42,6 @@ function created() {
 beforeEach(() => {
   vi.clearAllMocks()
   vi.stubGlobal('fetch', vi.fn())
-  vi.stubGlobal('confirm', vi.fn(() => true))
   mockApi.workspaces.list.mockResolvedValue([WS])
   mockApi.projects.list.mockResolvedValue([PROJ])
   mockApi.apiClients.list.mockResolvedValue([])
@@ -63,7 +62,7 @@ describe('ExternalClientsPanel', () => {
   it('requires a project and at least one permission before create is enabled', async () => {
     render(<ExternalClientsPanel onClose={vi.fn()} />)
     await waitFor(() => screen.getByText(/No external API keys/i))
-    fireEvent.click(screen.getByText('+ New key'))
+    fireEvent.click(screen.getByText('New key'))
     // Label + project still missing → disabled.
     const createBtn = screen.getByRole('button', { name: 'Create key' })
     expect((createBtn as HTMLButtonElement).disabled).toBe(true)
@@ -85,7 +84,7 @@ describe('ExternalClientsPanel', () => {
 
     render(<ExternalClientsPanel onClose={vi.fn()} />)
     await waitFor(() => screen.getByText(/No external API keys/i))
-    fireEvent.click(screen.getByText('+ New key'))
+    fireEvent.click(screen.getByText('New key'))
     fireEvent.change(screen.getByPlaceholderText('e.g. ci-readonly'), { target: { value: 'ci' } })
     fireEvent.click((screen.getAllByRole('checkbox') as HTMLInputElement[])[0])
     fireEvent.click(screen.getByRole('button', { name: 'Create key' }))
@@ -112,6 +111,7 @@ describe('ExternalClientsPanel', () => {
     render(<ExternalClientsPanel onClose={vi.fn()} />)
     await waitFor(() => screen.getByText('ci'))
     fireEvent.click(screen.getByText('Revoke'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Revoke key' }))
     await waitFor(() => expect(mockApi.apiClients.revoke).toHaveBeenCalledWith('apc_1'))
   })
 
@@ -128,7 +128,7 @@ describe('ExternalClientsPanel', () => {
     mockApi.apiClients.create.mockResolvedValue(created())
     render(<ExternalClientsPanel onClose={vi.fn()} />)
     await waitFor(() => screen.getByText(/No external API keys/i))
-    fireEvent.click(screen.getByText('+ New key'))
+    fireEvent.click(screen.getByText('New key'))
     fireEvent.change(screen.getByPlaceholderText('e.g. ci-readonly'), { target: { value: 'ci' } })
     fireEvent.click((screen.getAllByRole('checkbox') as HTMLInputElement[])[0])
     fireEvent.click(screen.getByRole('button', { name: 'Create key' }))

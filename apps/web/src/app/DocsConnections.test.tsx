@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
 import DocsPanel from './DocsPanel'
@@ -185,7 +185,7 @@ describe('Docs connections stay live across create/delete (Codex #173 P2)', () =
     await screen.findByText('Referenced by') // graph has loaded once
 
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
-    fireEvent.click(await screen.findByText('+ New Doc'))
+    fireEvent.click(await screen.findByText('New Doc'))
     fireEvent.change(screen.getByPlaceholderText('Doc title'), { target: { value: 'Runbook' } })
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'canvas' } })
     fireEvent.click(screen.getByRole('button', { name: 'Create' }))
@@ -237,9 +237,9 @@ describe('Docs connections stay live across create/delete (Codex #173 P2)', () =
     fireEvent.click(screen.getByRole('button', { name: /Back/ }))
     fireEvent.click(await screen.findByText('Runbook'))
     await screen.findByLabelText('Title')
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
     mockApi.docs.remove.mockResolvedValue(undefined)
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(mockApi.docs.remove).toHaveBeenCalledWith('doc_2'))
 
     fireEvent.click(await screen.findByText('Architecture'))

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, type AppSettingsUpdate, type BackupFile, type BackupResult } from '../api/client'
+import { Icon } from './Icon'
 
 // P18.2/18.4 (D42/D44): the UI over Phase 18's verified backups. The switches
 // belong to SettingsPanel's shared state and land with its global Save; this
@@ -156,9 +157,9 @@ export default function BackupsCard({
         </button>
         {made && (
           <span style={{ color: 'var(--status-success-fg, var(--text-secondary))', fontSize: 'var(--text-sm)' }}>
-            {made.backup.name}
+            <Icon name="check" className="ic-14 ic-inline" />{made.backup.name}
             {made.pruned > 0 ? ` · pruned ${made.pruned}` : ''}
-            {made.offsite ? ' · copied off-site' : ''} ✓
+            {made.offsite ? ' · copied off-site' : ''}
           </span>
         )}
       </div>

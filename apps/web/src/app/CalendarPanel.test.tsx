@@ -78,8 +78,8 @@ describe('CalendarPanel', () => {
   it('opens the new-event dialog with a recurrence control and creates an event', async () => {
     render(<CalendarPanel projectId="proj_1" />)
     await screen.findByText('August 2026')
-    fireEvent.click(screen.getByRole('button', { name: '+ New event' }))
-    expect(await screen.findByText('New event')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'New event' }))
+    expect(await screen.findByText('New event', { selector: '.cal-dialog-title' })).toBeTruthy()
     expect(screen.getByText('Repeats')).toBeTruthy() // recurrence field present
     fireEvent.change(screen.getByLabelText('Event title'), { target: { value: 'Design review' } })
     fireEvent.submit(screen.getByText('Save').closest('form')!)
@@ -125,7 +125,7 @@ describe('CalendarPanel', () => {
     const { container } = render(<CalendarPanel projectId="proj_1" />)
     await screen.findByText('August 2026')
     fireEvent.click(container.querySelector('.cal-cell')!)
-    expect(await screen.findByText('New event')).toBeTruthy()
+    expect(await screen.findByText('New event', { selector: '.cal-dialog-title' })).toBeTruthy()
   })
 
   it('clicking an event chip opens the edit dialog, not create', async () => {
@@ -133,7 +133,7 @@ describe('CalendarPanel', () => {
     await screen.findByText('Kickoff')
     fireEvent.click(screen.getByText('Kickoff'))
     expect(await screen.findByText('Edit event')).toBeTruthy()
-    expect(screen.queryByText('New event')).toBeNull()
+    expect(screen.queryByText('New event', { selector: '.cal-dialog-title' })).toBeNull()
   })
 
   it('Sync dialog shows the not-configured message when no providers are set', async () => {

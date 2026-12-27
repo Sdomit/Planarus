@@ -3,6 +3,7 @@ import { PanelSkeleton } from './PanelSkeleton'
 import { useView } from './useView'
 import { api, type ProjectTimeline, type TimelineEvent } from '../api/client'
 import './timeline-panel.css'
+import { Icon } from './Icon'
 
 // event_type → StatusBadge-style tone, used only for the node colour.
 function eventTone(t: string): string {
@@ -147,7 +148,7 @@ export default function TimelinePanel({ projectId }: { projectId: string }) {
                       onClick={() => toggle(ev.id)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(ev.id) } }}
                     >
-                      <span className="tl-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
+                      <span className="tl-caret" aria-hidden="true"><Icon name="chevron-right" className="ic-14" /></span>
                       <div className="tl-open-main">
                         <div className="tl-line">
                           <span className="tl-label">{ev.label}</span>

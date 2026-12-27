@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
 import { api, ContextFile, Project } from '../api/client'
 import './context-files-panel.css'
+import { Icon } from './Icon'
 
 export default function ContextFilesPanel({ projectId }: { projectId: string }) {
   const [project, setProject] = useState<Project | null>(null)
@@ -116,13 +117,7 @@ export default function ContextFilesPanel({ projectId }: { projectId: string }) 
         <ul className="cf-list">
           {files.map(f => (
             <li key={f.id} className="cf-item">
-              <div className="cf-item-head">
-                <span className="cf-path">{f.relative_path.replace('context/', '')}</span>
-                <button className="btn btn-ghost btn-xs" onClick={() => togglePin(f)}
-                  disabled={pinning === f.id} aria-pressed={f.pinned}>
-                  {f.pinned ? '📌 Pinned' : 'Pin'}
-                </button>
-              </div>
+              <span className="cf-path">{f.relative_path.replace('context/', '')}</span>
               <div className="cf-meta">
                 <span className="cf-kind">{f.kind}</span>
                 {/* This flag records that someone edited the file by hand, which
@@ -130,6 +125,10 @@ export default function ContextFilesPanel({ projectId }: { projectId: string }) 
                     rather than "drifted", which stops being true on adopt. */}
                 {f.last_manual_edit_at && <span className="cf-drift">hand-edited</span>}
                 <span className="cf-time">{f.generated_at.slice(0, 16).replace('T', ' ')}</span>
+                <button className="btn btn-ghost btn-xs cf-pin" onClick={() => togglePin(f)}
+                  disabled={pinning === f.id} aria-pressed={f.pinned}>
+                  <Icon name="pin" className="ic-14" /> {f.pinned ? 'Pinned' : 'Pin'}
+                </button>
                 <button
                   className="btn btn-ghost btn-xs"
                   onClick={() => adopt(f)}

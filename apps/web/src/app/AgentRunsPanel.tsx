@@ -3,6 +3,7 @@ import { PanelSkeleton } from './PanelSkeleton'
 import { api, type AgentRun, type AgentRunAnalytics } from '../api/client'
 import { fmtTimestamp } from './format'
 import { StatusBadge } from './StatusBadge'
+import { Icon } from './Icon'
 
 const FAMILIES = ['claude', 'chatgpt', 'codex', 'opencode', 'cursor', 'custom', 'unspecified']
 const MODES = ['', 'plan', 'implement', 'review', 'debug', 'summarize']
@@ -149,8 +150,8 @@ export default function AgentRunsPanel({ projectId }: { projectId: string }) {
               <StatusBadge kind="agentrun" value={run.status} />
               {run.status === 'started' && (
                 <>
-                  <button type="button" className="btn btn-outline btn-xs" onClick={() => finish(run, 'succeeded')}>✓ done</button>
-                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => finish(run, 'failed')}>✕ failed</button>
+                  <button type="button" className="btn btn-outline btn-xs" onClick={() => finish(run, 'succeeded')}><Icon name="check" className="ic-14" /> Done</button>
+                  <button type="button" className="btn btn-ghost btn-xs" onClick={() => finish(run, 'failed')}><Icon name="x" className="ic-14" /> Failed</button>
                 </>
               )}
             </div>

@@ -8,6 +8,7 @@ import {
   isSameDay, isoDay, minutesIntoDay, monthMatrix, timeLabel, weekDays,
 } from './date'
 import './calendar-panel.css'
+import { Icon } from './Icon'
 
 type ViewMode = 'month' | 'week' | 'day' | 'agenda'
 const EVENT_STATUSES = ['confirmed', 'tentative', 'cancelled']
@@ -210,9 +211,9 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
     <div className="cal-panel">
       <div className="cal-toolbar">
         <div className="cal-nav">
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => shiftView(-1)} aria-label="Previous">‹</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => shiftView(-1)} aria-label="Previous"><Icon name="chevron-left" className="ic-14" /></button>
           <button type="button" className="btn btn-outline btn-sm" onClick={goToday}>Today</button>
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => shiftView(1)} aria-label="Next">›</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => shiftView(1)} aria-label="Next"><Icon name="chevron-right" className="ic-14" /></button>
           <span className="cal-heading">{heading}</span>
         </div>
         <div className="cal-toolbar-right">
@@ -226,7 +227,7 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
           </div>
           <a className="btn btn-outline btn-sm" href={api.calendar.icsHref(projectId, range)} download title="Export the visible range as an .ics file">Export .ics</a>
           <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowSync(true)} title="Connect Google/Microsoft calendars">Sync</button>
-          <button type="button" className="btn btn-solid btn-sm" onClick={() => openCreate(isoDay(anchorDate))}>+ New event</button>
+          <button type="button" className="btn btn-solid btn-sm cal-new" onClick={() => openCreate(isoDay(anchorDate))}><Icon name="plus" className="ic-14" /> New event</button>
         </div>
       </div>
 
@@ -303,7 +304,7 @@ function CalendarSyncDialog({ projectId, onClose }: { projectId: string; onClose
       <div className="cal-dialog-form">
         <div className="cal-dialog-head">
           <span className="cal-dialog-title" id="cal-dialog-title">Calendar sync</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close"><Icon name="x" className="ic-18" /></button>
         </div>
         {loading ? <PanelSkeleton label="Loading sync status…" shape="lines" /> : (
           <>
@@ -402,7 +403,7 @@ function Chip({ it, seg = 'single', style, onOpen, onNudge, setDragItem }: ChipC
       <span className="cal-chip-dot" aria-hidden="true" style={dotColor ? { background: dotColor } : undefined} />
       {showText && timed && <span className="cal-chip-time">{timeLabel(it.start_at)}</span>}
       {showText && <span className="cal-chip-title">{it.title}</span>}
-      {showText && it.recurring && <span className="cal-chip-rec" aria-hidden="true">↻</span>}
+      {showText && it.recurring && <Icon name="repeat" className="cal-chip-rec" />}
     </button>
   )
 }
@@ -618,7 +619,7 @@ function EventDialog({ projectId, draft, onClose, onSaved }: {
       <form className="cal-dialog-form" onSubmit={save}>
         <div className="cal-dialog-head">
           <span className="cal-dialog-title" id="cal-dialog-title">{editing ? 'Edit event' : 'New event'}</span>
-          <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close"><Icon name="x" className="ic-18" /></button>
         </div>
         <input className="input" required data-autofocus placeholder="Event title" aria-label="Event title"
           value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} />

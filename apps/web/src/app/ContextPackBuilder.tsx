@@ -8,6 +8,7 @@ import {
   type ContextPackSources,
 } from '../api/client'
 import './context-pack-builder.css'
+import { Icon } from './Icon'
 
 const OPTIONAL_FLAG: Record<string, keyof OptionalFlags> = {
   tasks_done: 'include_done_tasks',
@@ -154,7 +155,7 @@ export default function ContextPackBuilder({ projectId }: ContextPackBuilderProp
   return (
     <div className="cpb-panel">
       <p className="cpb-notice" role="note">
-        🔒 Packs are local — nothing is sent anywhere until you copy it.
+        <Icon name="lock" className="ic-14 ic-inline" />Packs are local — nothing is sent anywhere until you copy it.
       </p>
 
       <div className="cpb-layout">
@@ -229,10 +230,10 @@ export default function ContextPackBuilder({ projectId }: ContextPackBuilderProp
                     <div className="cpb-doc-actions">
                       <button type="button" className="btn btn-ghost btn-xs"
                         onClick={() => togglePin(d.source_id)} title={isPinned ? 'Unpin' : 'Pin (trimmed last)'}>
-                        {isPinned ? '📌' : '📌'}{isPinned ? ' Pinned' : ' Pin'}
+                        <Icon name="pin" className="ic-14" /> {isPinned ? 'Pinned' : 'Pin'}
                       </button>
-                      <button type="button" className="btn btn-ghost btn-xs" onClick={() => moveDoc(d.doc_id, -1)} title="Move up">↑</button>
-                      <button type="button" className="btn btn-ghost btn-xs" onClick={() => moveDoc(d.doc_id, 1)} title="Move down">↓</button>
+                      <button type="button" className="btn btn-ghost btn-xs" onClick={() => moveDoc(d.doc_id, -1)} title="Move up" aria-label="Move up"><Icon name="arrow-up" className="ic-14" /></button>
+                      <button type="button" className="btn btn-ghost btn-xs" onClick={() => moveDoc(d.doc_id, 1)} title="Move down" aria-label="Move down"><Icon name="arrow-down" className="ic-14" /></button>
                     </div>
                   )}
                 </div>
@@ -278,14 +279,14 @@ export default function ContextPackBuilder({ projectId }: ContextPackBuilderProp
               <div className="cpb-preview-meta">
                 <span className={`cpb-tokens${preview.over_budget ? ' over' : ''}`}>
                   ~{preview.token_estimate.toLocaleString()} / {preview.budget_limit.toLocaleString()} tokens
-                  {preview.over_budget ? ' ⚠ over budget' : ''}
+                  {preview.over_budget ? ' · over budget' : ''}
                 </span>
                 <span className="cpb-checksum" title="Pack checksum">{preview.pack_checksum.slice(0, 12)}</span>
               </div>
 
               {preview.warnings.length > 0 && (
                 <ul className="cpb-warnings">
-                  {preview.warnings.map((w, i) => <li key={i}>⚠ {w}</li>)}
+                  {preview.warnings.map((w, i) => <li key={i}><Icon name="alert-triangle" className="ic-14 ic-inline" />{w}</li>)}
                 </ul>
               )}
 
@@ -313,7 +314,7 @@ export default function ContextPackBuilder({ projectId }: ContextPackBuilderProp
                 <button className="btn btn-outline btn-sm" onClick={() => setShowCopyConfirm(true)}>
                   Copy to clipboard
                 </button>
-                {copied && <span className="cpb-copied">Copied ✓</span>}
+                {copied && <span className="cpb-copied"><Icon name="check" className="ic-14 ic-inline" />Copied</span>}
               </div>
 
               {showCopyConfirm && (

@@ -58,7 +58,7 @@ export default function FolderPicker({ title, onSelect, onClose }: {
                 onClick={() => listing.parent && void load(listing.parent)}
                 title="Up one level"
               >
-                ↑ Up
+                <Icon name="arrow-up" className="ic-14" /> Up
               </button>
               <code style={{ fontSize: 'var(--text-sm)', overflowWrap: 'anywhere' }}>{listing.path}</code>
               {listing.is_git && <span className="sbadge sbadge--success"><span className="sdot" />git repo</span>}

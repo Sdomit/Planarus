@@ -43,6 +43,7 @@ import {
   type EntityKind, type EntityRef,
 } from './canvasCards'
 import './docs-panel.css'
+import { askConfirm, askText } from './ask'
 
 // Excalidraw is heavy (~1MB) and pulls in browser-only modules that crash under
 // jsdom at import time — lazy-load it so it's fetched only when a canvas opens.
@@ -597,6 +598,13 @@ function nouns(docType?: string) {
 // Doc list view
 // ---------------------------------------------------------------------------
 
+/** A note card shows its Markdown source as text; drop the marks a reader would see as noise. */
+export const plainExcerpt = (md: string) => md
+  .replace(/^#{1,6}\s+/gm, '')
+  .replace(/^(\s*)[-*+]\s+/gm, '$1• ')
+  .replace(/(\*\*|__|`)(.+?)\1/g, '$2')
+  .replace(/\n\s*\n/g, '\n')
+
 /** Swatch keys, mirroring DOC_COLORS in apps/api/app/core/constants.py. */
 const NOTE_COLORS = ['yellow', 'orange', 'red', 'green', 'teal', 'blue', 'purple', 'gray'] as const
 
@@ -780,11 +788,11 @@ function DocList({ projectId, onSelect, onCreated, onNew, onClose, docType, onRe
   return (
     <div>
       <div className="dp-list-header">
-        <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)' }}>
-          {docs.length} {docs.length === 1 ? noun : `${noun}s`}
-        </div>
         {searchBox}
-        {!docType && <button className="btn btn-solid btn-sm" onClick={onNew}>+ New {Noun}</button>}
+        <span className="dp-list-count">
+          {docs.length} {docs.length === 1 ? noun : `${noun}s`}
+        </span>
+        {!docType && <button className="btn btn-solid btn-sm" onClick={onNew}><Icon name="plus" className="ic-14" /> New {Noun}</button>}
         {onClose && (
           <button type="button" className="btn btn-ghost btn-sm" title={`Close ${noun}s`} aria-label={`Close ${noun}s`}
             onClick={onClose}><Icon name="x" className="ic-14" /></button>
@@ -818,7 +826,7 @@ function DocList({ projectId, onSelect, onCreated, onNew, onClose, docType, onRe
                 onKeyDown={e => e.key === 'Enter' && onSelect(d)}>
                 <div className="ab-notecard-title">{d.title}</div>
                 {d.excerpt?.trim()
-                  ? <div className="ab-notecard-body">{d.excerpt}</div>
+                  ? <div className="ab-notecard-body">{plainExcerpt(d.excerpt)}</div>
                   : <div className="ab-notecard-body ab-notecard-empty">Empty {noun}</div>}
               </div>
               <div className="ab-notecard-foot">
@@ -830,8 +838,8 @@ function DocList({ projectId, onSelect, onCreated, onNew, onClose, docType, onRe
                   setDocs(prev => prev.map(x => (x.id === updated.id ? { ...x, ...updated } : x)))} />
                 <button type="button" className="ab-note-del" title={`Delete ${noun}`}
                   aria-label={`Delete ${d.title}`}
-                  onClick={() => {
-                    if (!window.confirm(`Delete “${d.title}”? This can't be undone.`)) return
+                  onClick={async () => {
+                    if (!(await askConfirm({ title: `Delete “${d.title}”?`, body: 'This can’t be undone.', action: 'Delete' }))) return
                     api.docs.remove(d.id)
                       .then(() => { setDocs(prev => prev.filter(x => x.id !== d.id)); onRemoved?.(d.id) })
                       .catch(reload)
@@ -1088,32 +1096,32 @@ function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
 
   // Prompt for a URL; empty input removes the link. extendMarkRange lets the
   // command act on the whole link even when the cursor is just inside it.
-  const setLink = () => {
+  const setLink = async () => {
     const prev = editor.getAttributes('link').href as string | undefined
-    const url = window.prompt('Link URL', prev ?? 'https://')
-    if (url === null) return // cancelled
-    const chain = editor.chain().focus().extendMarkRange('link')
-    if (url.trim() === '') { chain.unsetLink().run(); return }
     // #118: the same rule the server enforces, applied while the author is still
     // here to fix it — otherwise the refusal arrives as a 422 on the next save,
     // long after they typed it.
-    if (!isAllowedLink(url.trim(), { allowRelative: true })) {
-      window.alert('Links must be http(s), mailto:, or a path within this app.')
-      return
-    }
-    chain.setLink({ href: url.trim() }).run()
+    const url = await askText({
+      title: 'Link URL', initial: prev, placeholder: 'https://', action: prev ? 'Update link' : 'Add link',
+      hint: prev ? 'Leave empty to remove the link.' : undefined,
+      check: v => (!v || isAllowedLink(v, { allowRelative: true }) ? null
+        : 'Links must be http(s), mailto:, or a path within this app.'),
+    })
+    if (url === null) return // cancelled
+    const chain = editor.chain().focus().extendMarkRange('link')
+    if (url) chain.setLink({ href: url }).run(); else chain.unsetLink().run()
   }
 
   // Insert an image by URL; prompt for alt text (accessibility).
-  const addImage = () => {
-    const url = window.prompt('Image URL')
-    if (!url || !url.trim()) return
-    if (!isAllowedImageSrc(url.trim())) {
-      window.alert('Image sources must be http(s) or a base64 data URI (png, jpeg, gif, webp, avif).')
-      return
-    }
-    const alt = window.prompt('Alt text (describe the image)') ?? ''
-    editor.chain().focus().setImage({ src: url.trim(), alt }).run()
+  const addImage = async () => {
+    const src = await askText({
+      title: 'Image URL', placeholder: 'https://', action: 'Next',
+      check: v => (!v || isAllowedImageSrc(v) ? null
+        : 'Image sources must be http(s) or a base64 data URI (png, jpeg, gif, webp, avif).'),
+    })
+    if (!src) return
+    const alt = await askText({ title: 'Describe the image', hint: 'Read aloud to people who cannot see it.', action: 'Insert image' }) ?? ''
+    editor.chain().focus().setImage({ src, alt }).run()
   }
 
   return (
@@ -1757,10 +1765,10 @@ function DocEditor({ docId, onBack, onRemoved, onOpenDoc, startEditing, initialT
     if (next.trim() && next.trim() !== docRef.current?.title) setSaveState('unsaved')
   }
 
-  const remove = () => {
+  const remove = async () => {
     if (!docRef.current) return
-    if (!window.confirm(`Delete “${docRef.current.title}”? This can't be undone.`)) return
-    const removedId = docRef.current.id
+    const { id: removedId, title: name } = docRef.current
+    if (!(await askConfirm({ title: `Delete “${name}”?`, body: 'This can’t be undone.', action: 'Delete' }))) return
     api.docs.remove(removedId)
       .then(() => { onRemoved?.(removedId); onBack() })
       .catch((e: Error) => { setSaveError(e.message); setSaveState('error') })

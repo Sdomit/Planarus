@@ -331,7 +331,7 @@ describe('PlanningPanel', () => {
     expect(screen.getByText(/Overdue 2020-01-02/)).toBeTruthy()
 
     // The inlet the audit found missing: a date the human can actually type into.
-    fireEvent.click(screen.getByText('+ Add'))
+    fireEvent.click(screen.getByText('Add'))
     fireEvent.change(screen.getByLabelText('Task title'), { target: { value: 'Follow up' } })
     fireEvent.change(screen.getByLabelText('Task due date'), { target: { value: '2026-09-01' } })
     fireEvent.click(screen.getByText('Save'))
@@ -433,7 +433,7 @@ describe('PlanningPanel', () => {
     expect(mockApi.phases.list).toHaveBeenCalledWith('proj_2')
     expect(mockApi.tasks.list).toHaveBeenCalledWith('proj_2')
 
-    fireEvent.click(screen.getByText('+ Add'))
+    fireEvent.click(screen.getByText('Add'))
     fireEvent.change(screen.getByPlaceholderText('Phase title'), { target: { value: 'Kickoff' } })
     fireEvent.click(screen.getByText('Save'))
     await waitFor(() =>
@@ -512,7 +512,7 @@ describe('PlanningPanel', () => {
     setupEmpty()
     render(<PlanningPanel projectId="proj_1" />)
     await screen.findByText('Test Project')
-    fireEvent.click(screen.getByText('+ Add'))
+    fireEvent.click(screen.getByText('Add'))
     // valid canonical values present
     expect(screen.getByRole('option', { name: 'planned' })).toBeTruthy()
     expect(screen.getByRole('option', { name: 'blocked' })).toBeTruthy()
@@ -563,7 +563,7 @@ describe('PlanningPanel', () => {
     // The custom status renders as its own board column, and the add-column affordance is present.
     const colTitle = await screen.findByText('in review', { selector: '.ab-col-title' })
     expect(colTitle).toBeTruthy()
-    expect(screen.getByRole('button', { name: '+ Add column' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add column' })).toBeTruthy()
   })
 
   it('#183 step 3: clicking a board card calls onTaskSelected, for the URL to follow', async () => {
@@ -700,7 +700,7 @@ describe('PlanningPanel', () => {
     await screen.findByText('Test Project')
     fireEvent.click(screen.getByRole('button', { name: 'Board' }))
     expect(await screen.findByText('on hold', { selector: '.ab-col-title' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: '+ Add column' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add column' })).toBeTruthy()
   })
 
   it('updates a task phase from the expanded task controls', async () => {

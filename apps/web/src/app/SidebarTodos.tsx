@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, type Todo } from '../api/client'
 import { buildTodoTree, type TodoNode } from './todoTree'
 import { Icon } from './Icon'
+import { askConfirm, askText } from './ask'
 
 interface RowProps {
   node: TodoNode
@@ -30,8 +31,8 @@ function TodoRow({ node, depth, onToggle, onAddChild, onRename, onDelete }: RowP
         >
           {node.label}
         </span>
-        <button type="button" className="ab-todo-act" title="Add sub-todo" onClick={() => onAddChild(node.id)}>+</button>
-        <button type="button" className="ab-todo-act" title="Delete" onClick={() => onDelete(node)}>×</button>
+        <button type="button" className="ab-todo-act" title="Add sub-todo" aria-label={`Add sub-todo to ${node.label}`} onClick={() => onAddChild(node.id)}><Icon name="plus" className="ic-14" /></button>
+        <button type="button" className="ab-todo-act" title="Delete" aria-label={`Delete ${node.label}`} onClick={() => onDelete(node)}><Icon name="x" className="ic-14" /></button>
       </div>
       {node.children.map((c) => (
         <TodoRow key={c.id} node={c} depth={depth + 1}
@@ -60,20 +61,19 @@ export function SidebarTodos({ projectId, captureLabel }: { projectId: string; c
     if (!label) return
     api.todos.create(projectId, { label }).then(() => { setNewLabel(''); refresh() })
   }
-  const addChild = (parentId: string) => {
-    const label = window.prompt('Sub-todo')?.trim()
+  const addChild = async (parentId: string) => {
+    const label = await askText({ title: 'New sub-todo', action: 'Add' })
     if (label) api.todos.create(projectId, { label, parent_id: parentId }).then(refresh)
   }
   const toggle = (t: Todo) => { void api.todos.update(t.id, { done: !t.done }).then(refresh) }
-  const rename = (t: Todo) => {
-    const label = window.prompt('Edit todo', t.label)?.trim()
+  const rename = async (t: Todo) => {
+    const label = await askText({ title: 'Edit todo', initial: t.label, action: 'Save' })
     if (label && label !== t.label) api.todos.update(t.id, { label }).then(refresh)
   }
-  const remove = (t: TodoNode) => {
-    const msg = t.children.length
-      ? `Delete "${t.label}" and its ${t.children.length} sub-item(s)?`
-      : `Delete "${t.label}"?`
-    if (window.confirm(msg)) api.todos.remove(t.id).then(refresh)
+  const remove = async (t: TodoNode) => {
+    const n = t.children.length
+    const body = n ? `Its ${n} sub-item${n === 1 ? '' : 's'} will be deleted too.` : undefined
+    if (await askConfirm({ title: `Delete “${t.label}”?`, body, action: 'Delete' })) api.todos.remove(t.id).then(refresh)
   }
 
   const tree = buildTodoTree(todos)

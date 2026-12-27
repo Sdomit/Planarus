@@ -56,7 +56,7 @@ describe('AgentRunsPanel', () => {
 
   it('marks a started run as succeeded', async () => {
     render(<AgentRunsPanel projectId="proj_1" />)
-    const doneBtn = await screen.findByText('✓ done')
+    const doneBtn = await screen.findByText('Done')
     fireEvent.click(doneBtn)
     await waitFor(() => expect(update).toHaveBeenCalledWith('run_1', { status: 'succeeded' }))
   })

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Modal } from './Modal'
 import { api, StatusCategory, StatusOption } from '../api/client'
 import { StatusBadge, type ToneKind } from './StatusBadge'
+import { Icon } from './Icon'
 
 const DEFAULT_COLOR = '#8b5cf6'
 
@@ -86,7 +87,7 @@ export function StatusManager({
     <Modal className="pp-dialog" labelledBy="sm-dialog-title" onClose={onClose}>
       <div className="pp-dialog-head">
         <span className="pp-dialog-title" id="sm-dialog-title">Manage statuses</span>
-        <button type="button" className="btn btn-outline btn-sm" onClick={onClose} aria-label="Close">✕</button>
+        <button type="button" className="modal-close" onClick={onClose} aria-label="Close"><Icon name="x" className="ic-18" /></button>
       </div>
 
       <div className="pp-task-details sm-body">
@@ -133,11 +134,11 @@ export function StatusManager({
                 </select>
                 <div className="sm-actions">
                   <button type="button" className="sm-icon" aria-label={`Move ${o.label} up`}
-                    disabled={busy || i === 0} onClick={() => move(i, -1)}>↑</button>
+                    disabled={busy || i === 0} onClick={() => move(i, -1)}><Icon name="arrow-up" className="ic-14" /></button>
                   <button type="button" className="sm-icon" aria-label={`Move ${o.label} down`}
-                    disabled={busy || i === custom.length - 1} onClick={() => move(i, 1)}>↓</button>
+                    disabled={busy || i === custom.length - 1} onClick={() => move(i, 1)}><Icon name="arrow-down" className="ic-14" /></button>
                   <button type="button" className="sm-icon sm-icon-danger" aria-label={`Delete ${o.label}`}
-                    disabled={busy} onClick={() => remove(o)}>✕</button>
+                    disabled={busy} onClick={() => remove(o)}><Icon name="trash" className="ic-14" /></button>
                 </div>
               </li>
             ))}

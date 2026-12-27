@@ -9,6 +9,8 @@ import {
 } from '../api/client'
 import { fmtTimestamp } from './format'
 import './external-clients-panel.css'
+import { Icon } from './Icon'
+import { askConfirm } from './ask'
 
 const EXPIRY_OPTIONS = [30, 60, 90, 180, 365] as const
 const DEFAULT_EXPIRY = 90
@@ -54,7 +56,7 @@ function RawKeyModal({ apiKey, onClose }: { apiKey: string; onClose: () => void 
         </div>
         <div className="modal-footer">
           <button type="button" className="btn btn-outline btn-sm" onClick={copy}>
-            {copied ? 'Copied ✓' : 'Copy'}
+            {copied ? <><Icon name="check" className="ic-14" /> Copied</> : 'Copy'}
           </button>
           <button ref={doneRef} type="button" className="btn btn-solid btn-sm" onClick={onClose}>Done</button>
         </div>
@@ -185,8 +187,8 @@ export default function ExternalClientsPanel(_props: ExternalClientsPanelProps =
     api.apiClients.list(workspaceId).then(setClients).catch((e: Error) => setError(e.message))
   }
 
-  const handleRevoke = (id: string) => {
-    if (!window.confirm('Revoke this API key? This is permanent and cannot be undone.')) return
+  const handleRevoke = async (id: string) => {
+    if (!(await askConfirm({ title: 'Revoke this API key?', body: 'This is permanent and cannot be undone.', action: 'Revoke key' }))) return
     api.apiClients.revoke(id).then(reloadClients).catch((e: Error) => setError(e.message))
   }
 
@@ -206,7 +208,7 @@ export default function ExternalClientsPanel(_props: ExternalClientsPanelProps =
         </label>
         <button type="button" className="btn btn-outline btn-sm"
           onClick={() => setShowCreate(v => !v)} disabled={!workspaceId}>
-          {showCreate ? 'Cancel' : '+ New key'}
+          {showCreate ? 'Cancel' : <><Icon name="plus" className="ic-14" /> New key</>}
         </button>
       </div>
 

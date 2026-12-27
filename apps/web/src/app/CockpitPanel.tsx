@@ -110,7 +110,7 @@ export default function CockpitPanel({
 
   return (
     <section className="anim-fade-in-up" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-      <div className="ab-section-head">
+      <div className="ab-section-head" style={{ marginBottom: 0 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minWidth: 0 }}>
           <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 700, letterSpacing: '-0.015em', margin: 0, color: 'var(--text-primary)' }}>
             {project.title}
@@ -123,10 +123,10 @@ export default function CockpitPanel({
       </div>
 
       {project.summary && (
-        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>{project.summary}</p>
+        <p style={{ margin: 'calc(-1 * var(--space-3)) 0 0', maxWidth: '75ch', color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>{project.summary}</p>
       )}
 
-      <div className="ab-kpis stagger">
+      <div className="ab-kpis stagger" style={{ marginBottom: 0 }}>
         {kpis.map((k) => {
           const body = (
             <>

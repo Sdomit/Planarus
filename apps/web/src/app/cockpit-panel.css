@@ -20,7 +20,8 @@
 .ck-milestone-date { font-size: var(--text-xs); color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
 
 .ck-activity-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
-.ck-activity-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--text-primary); text-transform: capitalize; }
+.ck-activity-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--text-primary); }
+.ck-activity-label::first-letter { text-transform: uppercase; }
 .ck-activity-when { flex-shrink: 0; font-size: var(--text-xs); color: var(--text-tertiary); }
 
 /* ── Needs attention (#95) ───────────────────────────────── */

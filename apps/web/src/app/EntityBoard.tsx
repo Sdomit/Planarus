@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { Icon } from './Icon'
 
 export interface BoardCol {
   key: string
@@ -130,7 +131,7 @@ export function EntityBoard<T extends { id: string }>({
                           aria-label={at > 0 ? `Move ${name} to ${columns[at - 1].label}` : `${name} is in the first column`}
                           onClick={() => moveByColumn(item, -1)}
                         >
-                          <span aria-hidden="true">‹</span>
+                          <Icon name="chevron-left" className="ic-14" />
                         </button>
                         <button
                           type="button" className="ab-card-move-btn"
@@ -138,7 +139,7 @@ export function EntityBoard<T extends { id: string }>({
                           aria-label={at >= 0 && at < columns.length - 1 ? `Move ${name} to ${columns[at + 1].label}` : `${name} is in the last column`}
                           onClick={() => moveByColumn(item, 1)}
                         >
-                          <span aria-hidden="true">›</span>
+                          <Icon name="chevron-right" className="ic-14" />
                         </button>
                       </div>
                     </div>
@@ -149,7 +150,7 @@ export function EntityBoard<T extends { id: string }>({
           })}
           {onAddColumn && (
             <div className="ab-col ab-col-add">
-              <button type="button" className="ab-col-add-btn" onClick={onAddColumn}>+ Add column</button>
+              <button type="button" className="ab-col-add-btn" onClick={onAddColumn}><Icon name="plus" className="ic-14" /> Add column</button>
             </div>
           )}
         </div>

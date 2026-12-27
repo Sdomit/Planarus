@@ -59,12 +59,12 @@
 }
 
 .ecp-perm {
-  font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; font-weight: 600;
+  font-family: var(--font-mono); font-size: var(--text-2xs); text-transform: uppercase; font-weight: 600;
   padding: 2px 6px; border-radius: var(--radius-xs);
   background: var(--status-info-bg); border: 1px solid var(--status-info-border); color: var(--status-info-fg);
 }
 .ecp-revoked-label {
-  font-size: 10px; text-transform: uppercase; font-weight: var(--weight-semibold);
+  font-size: var(--text-2xs); text-transform: uppercase; font-weight: var(--weight-semibold);
   color: var(--status-danger-fg);
 }
 
