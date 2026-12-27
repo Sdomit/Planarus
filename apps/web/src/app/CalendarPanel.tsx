@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { PanelSkeleton } from './PanelSkeleton'
 import { useView } from './useView'
 import { Modal } from './Modal'
@@ -11,6 +11,7 @@ import './calendar-panel.css'
 import { Icon } from './Icon'
 
 type ViewMode = 'month' | 'week' | 'day' | 'agenda'
+type MonthMap = Map<string, { it: CalendarItem; seg: 'single' | 'start' | 'mid' | 'end' }[]>
 const EVENT_STATUSES = ['confirmed', 'tentative', 'cancelled']
 const RECURRENCES = ['none', 'daily', 'weekly', 'monthly']
 const HOUR_PX = 44 // height of one hour row in the week/day time grid
@@ -18,6 +19,15 @@ const HOUR_PX = 44 // height of one hour row in the week/day time grid
 type Source = CalendarItem['source']
 interface Filters { event: boolean; milestone: boolean; task: boolean; hideCancelled: boolean }
 const ALL_ON: Filters = { event: true, milestone: true, task: true, hideCancelled: false }
+
+function usePhone() {
+  const query = useMemo(() => typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 639px)') : null, [])
+  const subscribe = useCallback((notify: () => void) => {
+    query?.addEventListener('change', notify)
+    return () => query?.removeEventListener('change', notify)
+  }, [query])
+  return useSyncExternalStore(subscribe, () => query?.matches ?? false)
+}
 
 /** Deterministic, stable colour per phase (phases carry no colour of their own). */
 function phaseColor(phaseId: string | null): string | null {
@@ -64,7 +74,8 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
   projectId: string; onOpenPlanning?: () => void
 }) {
   const today = new Date()
-  const [view, setView] = useState<ViewMode>('month')
+  const phone = usePhone()
+  const [view, setView] = useState<ViewMode>(phone ? 'day' : 'month')
   const [anchor, setAnchor] = useState({ year: today.getFullYear(), month: today.getMonth(), day: today.getDate() })
   const [items, setItems] = useState<CalendarItem[]>([])
   const [actionError, setActionError] = useState<string | null>(null)
@@ -75,8 +86,12 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
   const [showSync, setShowSync] = useState(false)
 
   const anchorDate = new Date(anchor.year, anchor.month, anchor.day)
+  const stripDays = phone && view === 'day'
+    ? Array.from({ length: new Date(anchor.year, anchor.month + 1, 0).getDate() }, (_, i) => new Date(anchor.year, anchor.month, i + 1))
+    : null
 
   const range = (() => {
+    if (stripDays) return { from: isoDay(stripDays[0]), to: isoDay(stripDays[stripDays.length - 1]) }
     if (view === 'month') {
       const grid = monthMatrix(anchor.year, anchor.month)
       return { from: isoDay(grid[0][0]), to: isoDay(grid[5][6]) }
@@ -112,9 +127,9 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
       .sort((a, b) => a.start_at.localeCompare(b.start_at) || a.title.localeCompare(b.title))
   }, [visible])
 
-  // Month view: expand multi-day events so they appear on every day they cover.
+  // Expand multi-day events so they appear on every day they cover.
   const monthMap = useMemo(() => {
-    const map = new Map<string, { it: CalendarItem; seg: 'single' | 'start' | 'mid' | 'end' }[]>()
+    const map: MonthMap = new Map()
     for (const it of visible) {
       const span = daySpan(it.start_at, it.all_day ? it.end_at : null) // timed spans stay single-day
       for (let i = 0; i < span; i++) {
@@ -185,7 +200,7 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
   }, [reschedule])
 
   function shiftView(dir: -1 | 1) {
-    if (view === 'month') { setAnchor(a => ({ ...addMonths(a.year, a.month, dir), day: 1 })); return }
+    if (view === 'month' || stripDays) { setAnchor(a => ({ ...addMonths(a.year, a.month, dir), day: 1 })); return }
     const step = view === 'week' ? 7 : view === 'agenda' ? 45 : 1
     const d = new Date(anchor.year, anchor.month, anchor.day + dir * step)
     setAnchor({ year: d.getFullYear(), month: d.getMonth(), day: d.getDate() })
@@ -238,6 +253,9 @@ export default function CalendarPanel({ projectId, onOpenPlanning }: {
         <MonthGrid year={anchor.year} month={anchor.month} monthMap={monthMap} {...gridProps} />
       ) : view === 'agenda' ? (
         <AgendaList from={range.from} to={range.to} itemsForDay={itemsForDay} onOpen={openItem} today={today} />
+      ) : stripDays ? (
+        <DayStrip days={stripDays} day={anchor.day} today={today} monthMap={monthMap}
+          onSelect={day => setAnchor({ ...anchor, day })} onOpen={openItem} />
       ) : (
         <TimeGrid days={view === 'week' ? weekDays(anchorDate) : [anchorDate]} {...gridProps} />
       )}
@@ -423,7 +441,7 @@ interface GridBase {
 }
 
 function MonthGrid({ year, month, monthMap, today, onCreate, onOpen, onNudge, setDragItem, overKey, setOverKey, onDropDay, dragItem }:
-  GridBase & { year: number; month: number; monthMap: Map<string, { it: CalendarItem; seg: 'single' | 'start' | 'mid' | 'end' }[]> }) {
+  GridBase & { year: number; month: number; monthMap: MonthMap }) {
   const weeks = monthMatrix(year, month)
   return (
     <div className="cal-month">
@@ -460,6 +478,56 @@ function MonthGrid({ year, month, monthMap, today, onCreate, onOpen, onNudge, se
         })}
       </div>
     </div>
+  )
+}
+
+function DayStrip({ days, day, today, monthMap, onSelect, onOpen }: {
+  days: Date[]; day: number; today: Date; monthMap: MonthMap
+  onSelect: (day: number) => void; onOpen: (it: CalendarItem) => void
+}) {
+  const strip = useRef<HTMLDivElement>(null)
+  const selected = isoDay(days[day - 1])
+  const items = monthMap.get(selected) ?? []
+
+  useEffect(() => {
+    const row = strip.current
+    const button = row?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+    if (row && button) row.scrollLeft = button.offsetLeft + (button.offsetWidth - row.clientWidth) / 2
+  }, [selected])
+
+  function onKeyDown(e: React.KeyboardEvent) {
+    const keys: Record<string, number> = { ArrowLeft: day - 1, ArrowRight: day + 1, Home: 1, End: days.length }
+    if (!(e.key in keys)) return
+    e.preventDefault()
+    const next = Math.max(1, Math.min(days.length, keys[e.key]))
+    onSelect(next)
+    strip.current?.querySelectorAll('button')[next - 1].focus({ preventScroll: true })
+  }
+
+  return (
+    <>
+      <div className="cal-day-strip" ref={strip} role="group" onKeyDown={onKeyDown}
+        aria-label={`Days in ${MONTH_NAMES[days[0].getMonth()]} ${days[0].getFullYear()}`}>
+        {days.map(d => {
+          const n = d.getDate()
+          const count = monthMap.get(isoDay(d))?.length ?? 0
+          const label = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+          return (
+            <button type="button" className="cal-strip-day" key={n} onClick={() => onSelect(n)}
+              tabIndex={n === day ? 0 : -1} aria-pressed={n === day} aria-current={isSameDay(d, today) ? 'date' : undefined}
+              aria-label={count ? `${label}, ${count} ${count === 1 ? 'item' : 'items'}` : label}>
+              <span>{WEEKDAY_NAMES[d.getDay()]}</span>
+              {n}
+              <span className="cal-strip-dot" aria-hidden="true">{count > 0 && '•'}</span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="cal-day-items">
+        {items.length === 0 && <p className="cal-state">Nothing on this day.</p>}
+        {items.map(({ it }) => <Chip key={it.id} it={it} seg="single" onOpen={onOpen} />)}
+      </div>
+    </>
   )
 }
 

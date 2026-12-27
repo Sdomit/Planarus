@@ -37,7 +37,13 @@ const ITEM = (o: Partial<Record<string, unknown>>) => ({
   end_at: null, all_day: true, status: null, phase_id: null, recurring: false, ...o,
 })
 
-afterEach(() => { cleanup(); vi.useRealTimers() })
+function matchPhone() {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(max-width: 639px)', addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  }))
+}
+
+afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals() })
 
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -56,12 +62,61 @@ beforeEach(() => {
 })
 
 describe('CalendarPanel', () => {
-  it('renders the month heading and items from all three sources', async () => {
-    render(<CalendarPanel projectId="proj_1" />)
+  it('opens on the month grid without a phone match and shows all three sources', async () => {
+    const { container } = render(<CalendarPanel projectId="proj_1" />)
     expect(await screen.findByText('August 2026')).toBeTruthy()
+    expect(container.querySelector('.cal-month')).toBeTruthy()
+    expect(screen.queryByRole('group', { name: 'Days in August 2026' })).toBeNull()
     expect(screen.getByText('Kickoff')).toBeTruthy()
     expect(screen.getByText('Beta')).toBeTruthy()
     expect(screen.getByText('Ship docs')).toBeTruthy()
+  })
+
+  it('opens on the phone strip and selects a day without refetching or opening a dialog', async () => {
+    matchPhone()
+    render(<CalendarPanel projectId="proj_1" />)
+    await screen.findByRole('group', { name: 'Days in August 2026' })
+    expect(getCalendar).toHaveBeenCalledWith('proj_1', { from: '2026-08-01', to: '2026-08-31' })
+    expect(screen.getByRole('button', { name: 'Wednesday, August 12, 1 item', pressed: true, current: 'date' })).toBeTruthy()
+    expect(screen.queryByText('Beta')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Saturday, August 15, 1 item' }))
+    expect(screen.getByText('Beta')).toBeTruthy()
+    expect(screen.queryByText('Kickoff')).toBeNull()
+    expect(getCalendar).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('lists an all-day event on a middle day of its span on phones', async () => {
+    matchPhone()
+    getCalendar.mockResolvedValueOnce({
+      items: [ITEM({ id: 'event:cal_2', source: 'event', ref_id: 'cal_2', title: 'Retreat', start_at: '2026-08-14', end_at: '2026-08-16' })],
+    })
+    render(<CalendarPanel projectId="proj_1" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Saturday, August 15, 1 item' }))
+    expect(screen.getByText('Retreat')).toBeTruthy()
+  })
+
+  it('moves the phone strip to the first day of the next month', async () => {
+    matchPhone()
+    render(<CalendarPanel projectId="proj_1" />)
+    await screen.findByText('Kickoff')
+    fireEvent.click(screen.getByLabelText('Next'))
+    expect(await screen.findByRole('group', { name: 'Days in September 2026' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Tuesday, September 1', pressed: true })).toBeTruthy()
+    expect(getCalendar).toHaveBeenLastCalledWith('proj_1', { from: '2026-09-01', to: '2026-09-30' })
+  })
+
+  it('moves selection and focus with the arrow keys on the phone strip', async () => {
+    matchPhone()
+    render(<CalendarPanel projectId="proj_1" />)
+    const today = await screen.findByRole('button', { name: 'Wednesday, August 12, 1 item' })
+    today.focus()
+    fireEvent.keyDown(today, { key: 'ArrowRight' })
+    const next = screen.getByRole('button', { name: 'Thursday, August 13', pressed: true })
+    expect(document.activeElement).toBe(next)
+    expect(today.tabIndex).toBe(-1)
+    expect(next.tabIndex).toBe(0)
+    expect(screen.getByText('Nothing on this day.')).toBeTruthy()
   })
 
   it('fetches the visible range when navigating months', async () => {
