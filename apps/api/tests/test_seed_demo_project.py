@@ -150,6 +150,20 @@ def test_canvas_holds_a_real_excalidraw_scene(seeded, session):
     assert len(bound) >= 3
 
 
+def test_canvas_element_keys_are_valid_unique_and_ascending(seeded, session):
+    """Excalidraw throws on a malformed fractional index as soon as a shape is
+    added, so one bad key makes the whole canvas read-only."""
+    import json
+    import re
+
+    canvas = session.exec(select(Doc).where(Doc.doc_type == "canvas")).first()
+    keys = [e["index"] for e in json.loads(canvas.content_json)["elements"]]
+    # "a" takes one more base-62 digit and "b" two; a fraction cannot end in "0".
+    valid = re.compile(r"(a[0-9A-Za-z]|b[0-9A-Za-z]{2})([0-9A-Za-z]*[1-9A-Za-z])?")
+    assert [k for k in keys if not valid.fullmatch(k)] == []
+    assert keys == sorted(set(keys))
+
+
 def test_dated_content_is_relative_so_the_views_are_never_empty(seeded, session):
     """Hardcoded 2026 dates would leave a demo installed later on an empty
     calendar and a silent notification bell."""

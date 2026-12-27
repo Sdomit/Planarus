@@ -269,6 +269,10 @@ def _tiptap(*lines: str) -> tuple[str, str]:
 # `version` must be explicit: CanvasEditor seeds its save-guard from the raw
 # parsed elements, so an element without an id gets a random one on load and
 # the very first change looks like an edit — an autosave on every open.
+#
+# `index` is a fractional-indexing key: "a" takes one more base-62 digit, "b"
+# takes two. Excalidraw throws on a malformed key once a shape is added. The
+# keys below hold for up to 5 cards ("a0".."a9") and 10 arrows ("b00".."b09").
 
 _EL_DEFAULTS = {
     "angle": 0,
@@ -357,7 +361,7 @@ def _arrow(idx: int, x: int, y: int, width: int) -> dict:
         y=y,
         width=width,
         height=0,
-        index=f"z{idx}",
+        index=f"b0{idx}",
         strokeColor="#1e1e1e",
         backgroundColor="transparent",
         roundness={"type": 2},
