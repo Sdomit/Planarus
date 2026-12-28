@@ -10,3 +10,14 @@ overrides:
   # direct dependency to bump; 4.18 is the patched line. Drop this once the
   # excalidraw chain ships a fixed lodash-es itself.
   lodash-es: '^4.18.1'
+
+  # Excalidraw 0.18.1 (the latest) pins nanoid 3.3.3 exactly and its mermaid
+  # converter pins 4.0.2; neither line has a fix there. Drop both once an
+  # excalidraw release moves them.
+  '@excalidraw/excalidraw>nanoid': '^3.3.18'
+  '@excalidraw/mermaid-to-excalidraw>nanoid': '^5.1.16'
+
+  # GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr. Vitest 3 asks for tinypool ^1.1.1
+  # and only 2.x is patched, while newer Vitest is held back (see
+  # .github/dependabot.yml). Drop this with the move off Vitest 3.
+  'vitest>tinypool': '^2.1.2'

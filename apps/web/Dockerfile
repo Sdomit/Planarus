@@ -11,6 +11,8 @@ COPY apps/web ./apps/web
 # (outside the pnpm workspace on purpose - see apps/extension/README.md), so the
 # build context needs that file even though it's not a workspace package.
 COPY apps/extension ./apps/extension
+# AgentPromptsModal.tsx and McpCard.tsx import the guide prompt with ?raw.
+COPY docs/guide/planarus-agent-prompt.md ./docs/guide/planarus-agent-prompt.md
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @planarus/web build
 
